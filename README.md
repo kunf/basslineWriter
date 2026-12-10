@@ -58,7 +58,7 @@ The lane above the notes is a drum reference: **KICK** (four on the floor) for h
 
 ## Roadmap: future features
 
-These come from a survey of about 17 similar tools: Scaler 3, Mixed In Key Captain Deep, Bassliner, Reason Bassline Generator, Unison Bass Dragon, Orb Bass, Xfer Cthulhu, Audiomodern Riffer and Playbeat, UJAM Virtual Bassist, Live 12 MIDI Tools, and Max for Live acid generators. They also draw on user complaints from KVR forums and reviews. Items are grouped by priority. The *Seen in* column names a tool that already has the feature; **gap** means no surveyed tool does it well.
+These come from a survey of about 17 similar tools: Scaler 3, Mixed In Key Captain Deep, Bassliner, Reason Bassline Generator, Unison Bass Dragon, Orb Bass, Xfer Cthulhu, Audiomodern Riffer and Playbeat, UJAM Virtual Bassist, Live 12 MIDI Tools, and Max for Live acid generators. A later deep-dive into Scaler 3 added the mood, harmony, recording, user-style and scene items. They also draw on user complaints from KVR forums and reviews. Items are grouped by priority. The *Seen in* column names a tool that already has the feature; **gap** means no surveyed tool does it well.
 
 ### Priority 1: next up
 
@@ -69,6 +69,9 @@ These come from a survey of about 17 similar tools: Scaler 3, Mixed In Key Capta
 | [ ] | **808 slides that survive MIDI export** | **gap** (FL Studio's slide notes only) | Optionally write glides as pitch-bend curves with a configurable bend range, so slides play on any synth, not only mono synths with legato glide. Users ask for this a lot. |
 | [ ] | **Follow chords from incoming MIDI** | Scaler, Bass Dragon, Bassliner, Captain Deep | Detect chord roots and key from a chord clip routed into the plugin, then build the bassline on those roots instead of the Chord Roots menu. |
 | [ ] | **Kick-aware generation from your real kick** | **gap** | Feed the kick pattern in as MIDI (or pick a kick template). House styles keep off it; trap and drill 808s lock to it. This goes beyond the current fixed 4/4 AVOID KICK. |
+| [ ] | **Mood picker** | Scaler 3 (mood suggestions) | Dark / Hypnotic / Uplifting / Aggressive moods that weight note choices (minor 2nds and tritones for dark, 5ths and octaves for hypnotic). A friendlier way in than Scale + Complexity. |
+| [ ] | **Scale per chord** | Scaler 3 (Dynamic Scale) | Each chord root gets its own fitting scale instead of one scale for the whole loop, so lines over progressions stop hitting wrong notes. |
+| [ ] | **Record your own line, then vary it** | Scaler 3.2 (track recording, external MIDI) | Capture a bassline played or sketched in Live, then use Mutate, Locks and Swing on it. |
 
 ### Priority 2: workflow & variation
 
@@ -84,6 +87,8 @@ These come from a survey of about 17 similar tools: Scaler 3, Mixed In Key Capta
 | [ ] | **Like / dislike learning** | Bassliner | Thumbs up/down nudges the style's pitch and rhythm weights over time. Runs offline. |
 | [ ] | **Favorites browser** | rare | Name, tag and audition saved patterns across projects (an extension of the 8 slots). |
 | [ ] | **Slot switching via MIDI** | Captain Plugins | Trigger slots 1–8 from MIDI notes for live performance and arrangement. |
+| [ ] | **Save as style** | Scaler 3 (custom Motions) | Turn the current rhythm and pitch shape into a reusable user style next to the built-in ones. |
+| [ ] | **Scenes** | Scaler 3.2 | Slots save the whole setup (style, knobs, sound) as well as the notes. |
 
 ### Priority 3: styles & sound
 
@@ -95,13 +100,32 @@ These come from a survey of about 17 similar tools: Scaler 3, Mixed In Key Capta
 | [ ] | **Synth upgrades** | Bass Dragon, UJAM | More presets, a sample-based 808 import, built-in sidechain ducking, and a wobble LFO (1/8, 1/16) for bassline house. |
 | [ ] | **Ableton Live 12 MIDI Tool (Max for Live)** | Live 12 Generators, Generators by Iftah | Port the generator core to a Max `v8` MIDI Generator so it runs in Live's clip *Generate* panel and uses the clip's scale and seed. Suite / M4L users only. |
 | [ ] | **Audio key detection** | Scaler | Detect key from an audio track or loop. |
+| [ ] | **Borrowed notes / key change** | Scaler 3 (modulation: modal interchange, mediants) | A Borrowed notes amount takes the occasional note from a related scale, and an optional key change in the last bar lifts into a drop. |
+| [ ] | **Matching chords from the bassline** | Scaler 3 | Suggest a chord progression or pad part that fits the generated bassline, offered as a second drag-to-clip. |
+| [ ] | **Host your own synth** | Scaler 3 (plugin hosting) | Load Serum, Vital etc. inside the plugin to skip Live's MIDI From routing. A big job. |
 
 ### Housekeeping
 - [ ] Test in Ableton Live 12 on macOS and Windows: drag-to-clip, the MIDI From route, and key follow.
 - [ ] Notarized macOS installer and a Windows installer.
 - [ ] Factory preset bank per style.
-- [ ] Resizable / scalable UI.
+- [x] Resizable / scalable UI (100–150%).
 - [ ] CLAP format.
+
+### Build batches: suggested order
+
+The roadmap grouped into batches that share code, so each batch is one focused piece of work and later batches build on earlier ones.
+
+| Batch | Theme | Items | Why this order |
+|---|---|---|---|
+| **0** | Verify in Live | Test in Ableton Live 12 on macOS and Windows (drag-to-clip, MIDI From, key follow) | Find hosting problems before building more on top. |
+| **1** | Per-step data | Per-step probability, ratchets, velocity / accent lane, 808 slides as pitch bend in exports | All extend the note model, the renderer and the piano roll lanes. Most later features rely on this richer note data. |
+| **2** | Harmony | Mood picker, scale per chord, borrowed notes / key change, matching chords from the bassline | All live in the generator's pitch choice (`Theory`, `Generator`). Building scale per chord first makes chord following in batch 3 simpler. |
+| **3** | MIDI input | Follow chords from incoming MIDI, kick-aware generation from your real kick, record your own line then vary it, slot switching via MIDI | Share one MIDI-input capture path in the processor and feed batch 2's harmony code. |
+| **4** | Variation over time | Infinite / evolve mode, fill / turnaround button, lock zones, odd-length / polymetric patterns, groove templates | Playback-time and partial regeneration. Lock zones and fills reuse the lock logic; evolve reuses fills. |
+| **5** | Library & presets | Scenes, save as style, favorites browser, factory preset bank, song-section variants, like / dislike learning | Needs a stable state format, so it comes after the note model and settings stop changing. |
+| **6** | Styles & sound | More genres, style blending, layered output, synth upgrades | Content work. Easier once user styles (batch 5) define the style format. |
+| **7** | Release | Notarized macOS installer, Windows installer, CLAP format | Package once the features settle. |
+| **8** | Big bets | Host your own synth, Ableton Live 12 MIDI Tool (Max for Live), audio key detection | Each is a large separate project. Pick based on what batches 0–7 teach. |
 
 ## Building
 
