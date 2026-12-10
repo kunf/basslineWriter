@@ -11,6 +11,15 @@
         ],
         "createdAt": "2026-12-10T18:23:47.630Z",
         "reason": "Exploration mockup, not shipped; the 8.5px handwritten record-label text belongs to the unchosen White label look"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          "docs/mockups/mockup.html"
+        ],
+        "createdAt": "2026-12-10T18:31:42.000Z",
+        "reason": "Exploration mockup comparing three looks; the Barlow/Archivo faces belong to the unchosen looks. The shipped plugin uses only Inter per DESIGN.md"
       }
     ]
   }
