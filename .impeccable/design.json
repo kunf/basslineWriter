@@ -217,7 +217,7 @@
     "breakpoints": [
       {
         "name": "design-1x",
-        "value": "1060x640"
+        "value": "1060x700"
       },
       {
         "name": "max-1.5x",
@@ -302,7 +302,7 @@
   ],
   "narrative": {
     "northStar": "The Usual, Played Straight",
-    "overview": "This is the category-standard modern synth-plugin look, deliberately unremarkable so the tool disappears into the groove. Graphite surfaces, one blue signal, Inter throughout, LED-dot switches and arc knobs: a producer opening it inside Ableton Live 12 already knows how to read every control. The personality is spent in one place only, the scale-locked piano roll with its kick reference lane, because that is where the product's idea (kick-aware, genre-template basslines) has to be seen.\n\nThe world refuses gimmick skins: no hardware photorealism, no glows, no gradients, no drop shadows, no hand-drawn record-label character. It replaces the retired lime-on-charcoal look. Direction was pinned by the user (\"go with the usual look\") after a degraded concept roll with no challengers, seed reference `seed:1a6534f100f58f59`; reference mockup `docs/mockups/look-usual.png`.\n\nThe editor is a JUCE custom-drawn surface at a fixed design size (1060 x 640), scaled 100-150% at a fixed aspect ratio and never below 100%, so every value below is a 1x pixel value.",
+    "overview": "This is the category-standard modern synth-plugin look, deliberately unremarkable so the tool disappears into the groove. Graphite surfaces, one blue signal, Inter throughout, LED-dot switches and arc knobs: a producer opening it inside Ableton Live 12 already knows how to read every control. The personality is spent in one place only, the scale-locked piano roll with its kick reference lane, because that is where the product's idea (kick-aware, genre-template basslines) has to be seen.\n\nThe world refuses gimmick skins: no hardware photorealism, no glows, no gradients, no drop shadows, no hand-drawn record-label character. It replaces the retired lime-on-charcoal look. Direction was pinned by the user (\"go with the usual look\") after a degraded concept roll with no challengers, seed reference `seed:1a6534f100f58f59`; reference mockup `docs/mockups/look-usual.png`.\n\nThe editor is a JUCE custom-drawn surface at a fixed design size (1060 x 700), scaled 100-150% at a fixed aspect ratio and never below 100%, so every value below is a 1x pixel value.",
     "keyCharacteristics": [
       "Graphite tonal layering, flat, hairline-bordered.",
       "One blue signal for the primary action, live/on state and notes.",
@@ -354,7 +354,7 @@
       "**Don't** use amber (#f0b23e) for anything but slides and glides, including warnings.",
       "**Don't** add a second solid-blue button, or fill the DRAG TO CLIP handle.",
       "**Don't** add shadows, glows, gradients or hardware-skin texture.",
-      "**Don't** allow the editor to scale below 100% (1060 x 640).",
+      "**Don't** allow the editor to scale below 100% (1060 x 700).",
       "**Don't** use system fonts or glyph-character icons; icons are drawn paths.",
       "**Don't** bring back the retired lime-on-charcoal palette."
     ]

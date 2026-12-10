@@ -156,6 +156,42 @@ private:
 };
 
 /** Drag this onto a clip slot / the arrangement to drop the bassline as a MIDI clip. */
+/** Right-click menu shared by DRAG TO CLIP and SAVE: how slides are written to the file. */
+void showSlideExportMenu (BasslineProcessor& proc, Component* target)
+{
+    auto* prm = proc.apvts.getParameter ("slideExport");
+    const int current = roundToInt (prm->convertFrom0to1 (prm->getValue()));
+    PopupMenu m;
+    m.addSectionHeader ("Slides in exported MIDI");
+    for (int i = 0; i < BasslineProcessor::slideExportChoices.size(); ++i)
+        m.addItem (i + 1, BasslineProcessor::slideExportChoices[i], true, i == current);
+    m.addSeparator();
+    m.addItem (-1, "Pitch bend: set your synth's bend range to match", false, false);
+    m.showMenuAsync (PopupMenu::Options().withTargetComponent (target), [prm] (int r) {
+        if (r > 0)
+            prm->setValueNotifyingHost (prm->convertTo0to1 ((float) (r - 1)));
+    });
+}
+
+const String exportTip = ". Right-click to choose how slides are written (overlapping notes or pitch bend)";
+
+class SaveButton : public TextButton
+{
+public:
+    SaveButton (BasslineProcessor& p) : TextButton ("Save"), proc (p) {}
+    std::function<void()> onSave;
+    void clicked (const ModifierKeys& mods) override
+    {
+        if (mods.isPopupMenu())
+            showSlideExportMenu (proc, this);
+        else if (onSave)
+            onSave();
+    }
+
+private:
+    BasslineProcessor& proc;
+};
+
 class DragMidiButton : public Component, public SettableTooltipClient
 {
 public:
@@ -163,7 +199,7 @@ public:
     {
         setTitle ("Drag to clip");
         setDescription ("Drag onto an Ableton clip slot or the arrangement to drop the bassline as a MIDI clip");
-        setTooltip ("Drag onto a clip slot or the arrangement to drop the bassline as a MIDI clip");
+        setTooltip ("Drag onto a clip slot or the arrangement to drop the bassline as a MIDI clip" + exportTip);
         setMouseCursor (MouseCursor::DraggingHandCursor);
     }
     void paint (Graphics& g) override
@@ -191,7 +227,7 @@ public:
     void mouseExit (const MouseEvent&) override { repaint(); }
     void mouseDrag (const MouseEvent& e) override
     {
-        if (dragStarted || e.getDistanceFromDragStart() < 4)
+        if (e.mods.isPopupMenu() || dragStarted || e.getDistanceFromDragStart() < 4)
             return;
         dragStarted = true;
         const auto file = proc.exportMidiToTempFile(); // reports its own errors as a notice
@@ -211,6 +247,11 @@ public:
         }
     }
     void mouseUp (const MouseEvent&) override { dragStarted = false; }
+    void mouseDown (const MouseEvent& e) override
+    {
+        if (e.mods.isPopupMenu())
+            showSlideExportMenu (proc, this);
+    }
 
 private:
     BasslineProcessor& proc;
@@ -396,7 +437,7 @@ private:
 };
 
 //==============================================================================
-// Main view (design size 1060 x 640)
+// Main view (design size 1060 x 700)
 //==============================================================================
 class MainView : public Component, private Timer
 {
@@ -464,9 +505,9 @@ public:
         redoBtn.setTooltip ("Redo");
         undoBtn.onClick = [this] { proc.undo(); };
         redoBtn.onClick = [this] { proc.redo(); };
-        saveBtn.setTooltip ("Save the bassline as a .mid file");
+        saveBtn.setTooltip ("Save the bassline as a .mid file" + exportTip);
         saveBtn.getProperties().set ("small", true);
-        saveBtn.onClick = [this] { saveMidiFile(); };
+        saveBtn.onSave = [this] { saveMidiFile(); };
         prevPage.getProperties().set ("icon", "prev");
         nextPage.getProperties().set ("icon", "next");
         prevPage.setTitle ("Previous bars");
@@ -474,7 +515,7 @@ public:
         prevPage.onClick = [this] { roll.setPage (roll.getPage() - 1); };
         nextPage.onClick = [this] { roll.setPage (roll.getPage() + 1); };
         roll.onPageChange = [this] { updatePager(); };
-        for (auto* b : { &generateBtn, &mutateBtn, &undoBtn, &redoBtn, &saveBtn, &prevPage, &nextPage })
+        for (auto* b : std::initializer_list<Button*> { &generateBtn, &mutateBtn, &undoBtn, &redoBtn, &saveBtn, &prevPage, &nextPage })
             addAndMakeVisible (*b);
         addChildComponent (pageLabel);
         styleLabel (pageLabel, "", 11.5f, Theme::dim);
@@ -527,7 +568,7 @@ public:
                     Justification::centredRight);
 
         // hint strip + legend under the roll
-        drawHints (g, Rectangle<int> (14, 447, getWidth() - 28, 22));
+        drawHints (g, Rectangle<int> (14, 507, getWidth() - 28, 22));
 
         // bottom panels
         drawPanel (g, patternPanel, "Pattern",
@@ -576,12 +617,12 @@ public:
         dragBtn.setBounds (860, 109, 120, 26);
         saveBtn.setBounds (986, 109, 60, 26);
 
-        roll.setBounds (14, 142, getWidth() - 28, 302);
+        roll.setBounds (14, 142, getWidth() - 28, 362); // notes + step lane
 
         // panels
-        patternPanel = { 14, 476, 372, 152 };
-        groovePanel = { 396, 476, 214, 152 };
-        soundPanel = { 620, 476, 426, 152 };
+        patternPanel = { 14, 536, 372, 152 };
+        groovePanel = { 396, 536, 214, 152 };
+        soundPanel = { 620, 536, 426, 152 };
         layoutKnobs (patternPanel, { &density, &complexity, &octaveJumps, &slides, &humanize });
         layoutKnobs (groovePanel.withTrimmedRight (82), { &swing, &gate });
         {
@@ -692,7 +733,7 @@ private:
         pair ("Click", "add");
         pair ("Drag", "move");
         pair ("Double-click", "delete");
-        pair ("Right-click", "slide, octave, accent");
+        pair ("Right-click", "note options");
 
         // legend, right aligned
         struct Item { String name; int kind; };
@@ -823,7 +864,8 @@ private:
     Slider mutation;
     std::unique_ptr<APVTS::SliderAttachment> mutationAtt;
     Switch lockRhythm, lockPitch, avoidKick, preview, keyFollow, synthOn;
-    TextButton generateBtn { "Generate" }, mutateBtn { "Mutate" }, undoBtn, redoBtn, saveBtn { "Save" }, prevPage, nextPage;
+    TextButton generateBtn { "Generate" }, mutateBtn { "Mutate" }, undoBtn, redoBtn, prevPage, nextPage;
+    SaveButton saveBtn { proc };
     Label slotsLabel, pageLabel, octaveLabel;
     std::array<std::unique_ptr<SlotChip>, 8> slotChips;
     StatusChip status;

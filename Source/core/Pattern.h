@@ -25,6 +25,8 @@ struct Note
     int velocity = 100;    // 1..127
     bool slide = false;    // glide INTO the next note (note overlaps the following one)
     bool accent = false;
+    int probability = 100; // 0..100: chance the note plays on each pass of the loop
+    int ratchet = 1;       // 1..4: the note is played as this many quick repeats (see render())
 };
 
 struct Pattern
@@ -45,6 +47,15 @@ struct RenderedNote
     int pitch = 36;
     int velocity = 100;
     bool slide = false;
+    int probability = 100; // rolled once per loop pass by the player
+    int source = 0;        // index of the pattern note this came from (ratchet hits share it)
+};
+
+/** A pitch-bend point for MIDI export (-8192..8191, 0 = centre). */
+struct BendPoint
+{
+    int tick = 0;
+    int value = 0;
 };
 
 } // namespace bw

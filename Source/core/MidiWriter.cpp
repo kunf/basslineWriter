@@ -10,7 +10,7 @@ namespace
     struct Ev
     {
         int tick;
-        int order; // note-offs (0) before note-ons (1) at the same tick
+        int order; // note-offs (0), then pitch bends (1), then note-ons (2) at the same tick
         uint8_t status, d1, d2;
     };
 
@@ -33,7 +33,8 @@ namespace
 } // namespace
 
 std::vector<uint8_t> writeMidiFile (const std::vector<RenderedNote>& notes, int lengthTicks, double bpm,
-                                    const std::string& trackName, int channel)
+                                    const std::string& trackName, int channel,
+                                    const std::vector<BendPoint>& bends)
 {
     const uint8_t ch = (uint8_t) (std::clamp (channel, 0, 15));
     std::vector<Ev> evs;
@@ -43,9 +44,18 @@ std::vector<uint8_t> writeMidiFile (const std::vector<RenderedNote>& notes, int 
             continue;
         const int end = std::min (n.startTick + std::max (1, n.lengthTicks), lengthTicks);
         const auto p = (uint8_t) std::clamp (n.pitch, 0, 127);
-        evs.push_back ({ n.startTick, 1, (uint8_t) (0x90 | ch), p, (uint8_t) std::clamp (n.velocity, 1, 127) });
+        evs.push_back ({ n.startTick, 2, (uint8_t) (0x90 | ch), p, (uint8_t) std::clamp (n.velocity, 1, 127) });
         evs.push_back ({ end, 0, (uint8_t) (0x80 | ch), p, 64 });
     }
+    for (const auto& b : bends)
+    {
+        if (b.tick < 0 || b.tick > lengthTicks)
+            continue;
+        const int v = std::clamp (b.value, -8192, 8191) + 8192;
+        evs.push_back ({ b.tick, 1, (uint8_t) (0xE0 | ch), (uint8_t) (v & 0x7F), (uint8_t) (v >> 7) });
+    }
+    if (! bends.empty()) // always end centred, so the loop restarts in tune
+        evs.push_back ({ lengthTicks, 1, (uint8_t) (0xE0 | ch), 0x00, 0x40 });
     std::stable_sort (evs.begin(), evs.end(), [] (const Ev& a, const Ev& b) {
         return a.tick != b.tick ? a.tick < b.tick : a.order < b.order;
     });

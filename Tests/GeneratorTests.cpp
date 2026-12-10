@@ -2,6 +2,8 @@
 #include "../Source/core/Generator.h"
 #include "../Source/core/MidiWriter.h"
 
+#include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <set>
 #include <string>
@@ -196,6 +198,120 @@ static void testMidiFile()
     CHECK (bytes[bytes.size() - 3] == 0xFF && bytes[bytes.size() - 2] == 0x2F);
 }
 
+static Pattern twoNotes()
+{
+    Pattern pat;
+    pat.bars = 1;
+    Note a; a.startTick = 0; a.lengthTicks = 48; a.degree = 0;
+    Note b; b.startTick = 96; b.lengthTicks = 48; b.degree = 4;
+    pat.notes = { a, b };
+    return pat;
+}
+
+static void testRatchets()
+{
+    RenderParams rp; // straight swing, gate 0.85
+    for (int hits = 1; hits <= 4; ++hits)
+    {
+        auto pat = twoNotes();
+        pat.notes[0].ratchet = hits;
+        const auto r = render (pat, rp);
+        CHECK ((int) r.size() == hits + 1);
+        int fromFirst = 0;
+        for (size_t i = 0; i + 1 < r.size(); ++i)
+        {
+            CHECK (r[i].startTick < r[i + 1].startTick);                     // ordered, no stacking
+            CHECK (r[i].startTick + r[i].lengthTicks <= r[i + 1].startTick); // no overlaps (no slide)
+        }
+        for (const auto& n : r)
+            fromFirst += n.source == 0 ? 1 : 0;
+        CHECK (fromFirst == hits);
+        CHECK (r[(size_t) hits - 1].startTick == (hits - 1) * (48 / hits)); // spread over two 16ths
+    }
+    // 16th triplets on a two-step note
+    auto pat = twoNotes();
+    pat.notes[0].ratchet = 3;
+    const auto r = render (pat, rp);
+    CHECK (r[1].startTick == 16 && r[2].startTick == 32);
+
+    // a slide on a ratcheted note stays on its last hit
+    pat.notes[0].slide = true;
+    const auto rs = render (pat, rp);
+    CHECK (! rs[0].slide && ! rs[1].slide && rs[2].slide);
+    CHECK (rs[2].startTick + rs[2].lengthTicks > rs[3].startTick);
+}
+
+static void testProbabilityCarried()
+{
+    auto pat = twoNotes();
+    pat.notes[1].probability = 40;
+    pat.notes[1].ratchet = 2;
+    const auto r = render (pat, {});
+    CHECK (r[0].probability == 100);
+    CHECK (r[1].probability == 40 && r[2].probability == 40);
+    CHECK (r[1].source == 1 && r[2].source == 1);
+    auto copy = pat;
+    CHECK (copy == pat);
+    copy.notes[1].probability = 41;
+    CHECK (! (copy == pat));
+}
+
+static void testPitchBendSlides()
+{
+    auto pat = twoNotes();
+    pat.notes[0].slide = true; // root -> fifth (+7 semitones in minor)
+    const auto r = render (pat, {});
+    std::vector<BendPoint> bends;
+    const auto merged = slidesToPitchBend (r, 12, bends);
+    CHECK (merged.size() == 1);
+    CHECK (merged[0].pitch == r[0].pitch);
+    CHECK (merged[0].startTick == 0);
+    CHECK (merged[0].startTick + merged[0].lengthTicks == r[1].startTick + r[1].lengthTicks);
+    CHECK (! bends.empty());
+    CHECK (bends.front().tick == 96 && bends.front().value == 0);
+    int maxV = 0;
+    for (const auto& b : bends)
+        maxV = std::max (maxV, b.value);
+    CHECK (maxV == (int) std::lround (7 * 8192.0 / 12));
+    CHECK (bends.back().value == 0);
+
+    // out of range: kept as two notes, no overlap
+    const auto narrow = slidesToPitchBend (r, 2, bends);
+    CHECK (narrow.size() == 2 && bends.empty());
+    CHECK (narrow[0].startTick + narrow[0].lengthTicks <= narrow[1].startTick);
+
+    // the file carries pitch-bend messages and still ends cleanly
+    slidesToPitchBend (r, 12, bends);
+    const auto bytes = writeMidiFile (merged, pat.lengthTicks(), 140.0, "bend", 0, bends);
+    int bendMsgs = 0;
+    for (size_t i = 0; i < bytes.size(); ++i)
+        bendMsgs += bytes[i] == 0xE0 ? 1 : 0;
+    CHECK (bendMsgs >= (int) bends.size());
+    CHECK (bytes[bytes.size() - 3] == 0xFF && bytes[bytes.size() - 2] == 0x2F);
+}
+
+static void testMutateRatchets()
+{
+    GenParams p;
+    p.style = 7; // trap: has rolls
+    p.bars = 2;
+    p.seed = 3;
+    const auto a = generate (p);
+    int withRatchet = 0;
+    for (uint64_t s = 1; s <= 40; ++s)
+        for (const auto& n : mutate (a, p, 1.f, s).notes)
+            withRatchet += n.ratchet > 1 ? 1 : 0;
+    CHECK (withRatchet > 0);
+
+    p.style = 0; // tech house: no rolls from mutate
+    const auto b = generate (p);
+    int house = 0;
+    for (uint64_t s = 1; s <= 40; ++s)
+        for (const auto& n : mutate (b, p, 1.f, s).notes)
+            house += n.ratchet > 1 ? 1 : 0;
+    CHECK (house == 0);
+}
+
 int main()
 {
     testTemplates();
@@ -206,6 +322,10 @@ int main()
     testLocks();
     testMutate();
     testMidiFile();
+    testRatchets();
+    testProbabilityCarried();
+    testPitchBendSlides();
+    testMutateRatchets();
     std::printf ("%d checks, %d failures\n", checks, failures);
     return failures == 0 ? 0 : 1;
 }

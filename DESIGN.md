@@ -147,7 +147,7 @@ This is the category-standard modern synth-plugin look, deliberately unremarkabl
 
 The world refuses gimmick skins: no hardware photorealism, no glows, no gradients, no drop shadows, no hand-drawn record-label character. It replaces the retired lime-on-charcoal look. Direction was pinned by the user ("go with the usual look") after a degraded concept roll with no challengers, seed reference `seed:1a6534f100f58f59`; reference mockup `docs/mockups/look-usual.png`.
 
-The editor is a JUCE custom-drawn surface at a fixed design size (1060 x 640), scaled 100-150% at a fixed aspect ratio and never below 100%, so every value below is a 1x pixel value.
+The editor is a JUCE custom-drawn surface at a fixed design size (1060 x 700), scaled 100-150% at a fixed aspect ratio and never below 100%, so every value below is a 1x pixel value.
 
 **Key Characteristics:**
 - Graphite tonal layering, flat, hairline-bordered.
@@ -207,13 +207,13 @@ Cool graphite neutrals around a single saturated blue, with three tiny semantic 
 
 ## Layout
 
-Fixed 1060 x 640 design canvas, uniformly scaled 100-150% with a locked aspect ratio. Horizontal stack of bands:
+Fixed 1060 x 700 design canvas, uniformly scaled 100-150% with a locked aspect ratio. Horizontal stack of bands:
 - Header rail (0-52): wordmark left, five captioned combos (caption 14px tall above a 26px combo), status chip right (232 x 26).
 - Action row (53-98, recessed band, hairline above and below): GENERATE 116 x 30, MUTATE grouped with its amount slider in one framed box, undo/redo icon buttons, hairline separator, three LED switches, notice bar right-aligned.
 - Roll header (109-135): roll title with editable seed, PREVIEW and KEY FOLLOW switches, page arrows, SLOTS label with eight 21px chips at a 23px pitch, separator, DRAG TO CLIP and SAVE.
-- Piano roll (142-444) fills the width: 44px note gutter, bar ruler, drum reference lane, scale-locked lanes.
-- Hint strip with right-aligned legend (447-469).
-- Three bottom panels (476-628, 152 tall): Pattern 372, Groove 214, Sound 426, 10px gutters.
+- Piano roll (142-504) fills the width: 60px gutter, bar ruler, drum reference lane, scale-locked lanes, and a 60px step lane at the bottom.
+- Hint strip with right-aligned legend (507-529).
+- Three bottom panels (536-688, 152 tall): Pattern 372, Groove 214, Sound 426, 10px gutters.
 
 Rhythm: 14px outer margin, 10px between panels, 6px between adjacent controls; controls are 30px (action row), 26px (combos, chips, header buttons) or 24px (small switches).
 
@@ -249,7 +249,9 @@ Soft-cornered rectangles throughout: 6px on buttons, switches, combos, chips, th
 
 **Knobs.** Lead (52px) and standard (40px) arc knobs; hairline track, blue value arc (faint when disabled), control-filled cap, white pointer; focus ring is a 1.5px blue 60% circle. Value readout 12px below.
 
-**Signature: piano roll.** Scale-locked lanes labelled in the gutter (root lane tinted blue with a bold blue label), a KICK/DRUMS reference lane of grey cells (snares as thin dim bars), notes as 3px-radius blue blocks with velocity in alpha, accents in pale blue with a ground-coloured corner notch, octave jumps ringed in text colour, slides as a 2px amber line to the next note, kick clashes as a 5px red dot, and a white playhead. A dim legend under the roll names every mark.
+**Signature: piano roll.** Scale-locked lanes labelled in the gutter (root lane tinted blue with a bold blue label), a KICK/DRUMS reference lane of grey cells (snares as thin dim bars), notes as 3px-radius blue blocks with velocity in alpha, accents in pale blue with a ground-coloured corner notch, octave jumps ringed in text colour, slides as a 2px amber line to the next note, kick clashes as a 5px red dot, and a white playhead. A dim legend under the roll names every mark. Notes with a chance below 100% are fainter with a dashed text-colour edge; notes with repeats carry ground-coloured split marks where each hit falls.
+
+**Step lane.** Under the notes, one per-note value at a time, chosen in the gutter (VELOCITY / CHANCE / REPEATS as 11px uppercase captions; the active one in text colour, bold, with a 2px blue bar; the others faint). Values are thin blue bars from the lane floor, 4-12px wide at each note's swung start. Chance below 100% prints its percentage above the bar; 100% bars sit at reduced alpha. Repeats draw one stacked block per hit (shape, not height alone) with a "×N" label. Click or drag across bars to paint values.
 
 ## Do's and Don'ts
 
@@ -265,6 +267,6 @@ Soft-cornered rectangles throughout: 6px on buttons, switches, combos, chips, th
 - **Don't** use amber (#f0b23e) for anything but slides and glides, including warnings.
 - **Don't** add a second solid-blue button, or fill the DRAG TO CLIP handle.
 - **Don't** add shadows, glows, gradients or hardware-skin texture.
-- **Don't** allow the editor to scale below 100% (1060 x 640).
+- **Don't** allow the editor to scale below 100% (1060 x 700).
 - **Don't** use system fonts or glyph-character icons; icons are drawn paths.
 - **Don't** bring back the retired lime-on-charcoal palette.

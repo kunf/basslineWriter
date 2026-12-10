@@ -20,7 +20,8 @@ bool Pattern::operator== (const Pattern& o) const
         const auto& a = notes[i];
         const auto& b = o.notes[i];
         if (a.startTick != b.startTick || a.lengthTicks != b.lengthTicks || a.degree != b.degree || a.octave != b.octave
-            || a.velocity != b.velocity || a.slide != b.slide || a.accent != b.accent)
+            || a.velocity != b.velocity || a.slide != b.slide || a.accent != b.accent
+            || a.probability != b.probability || a.ratchet != b.ratchet)
             return false;
     }
     return true;
@@ -315,12 +316,14 @@ Pattern mutate (const Pattern& source, const GenParams& p, float amount, uint64_
     const int len = pat.lengthTicks();
     const int ops = 1 + (int) std::lround (std::clamp (amount, 0.f, 1.f) * 6.f);
 
-    enum Op { Repitch, Octave, Shift, Add, Remove, Slide };
+    enum Op { Repitch, Octave, Shift, Add, Remove, Slide, Ratchet };
     std::vector<Op> allowed { Slide };
     if (! p.lockPitch)
         allowed.insert (allowed.end(), { Repitch, Repitch, Octave });
     if (! p.lockRhythm)
         allowed.insert (allowed.end(), { Shift, Add, Remove });
+    if (! p.lockRhythm && s.rollProb > 0.f)
+        allowed.push_back (Ratchet); // trap / drill styles: 808 rolls
 
     for (int k = 0; k < ops; ++k)
     {
@@ -366,6 +369,9 @@ Pattern mutate (const Pattern& source, const GenParams& p, float amount, uint64_
                 }
                 break;
             }
+            case Ratchet:
+                n.ratchet = n.ratchet > 1 ? 1 : rng.range (2, 3);
+                break;
             case Remove:
                 if (pat.notes.size() > 2 && idx != 0)
                     pat.notes.erase (pat.notes.begin() + idx);
@@ -417,6 +423,8 @@ std::vector<RenderedNote> render (const Pattern& pat, const RenderParams& rp)
         RenderedNote r;
         r.pitch = pitchOf (note);
         r.velocity = note.velocity;
+        r.probability = std::clamp (note.probability, 0, 100);
+        r.source = i;
         r.startTick = swingTick (note.startTick, rp.swing);
 
         int endTick;
@@ -438,8 +446,71 @@ std::vector<RenderedNote> render (const Pattern& pat, const RenderParams& rp)
             if (endTick <= r.startTick)
                 endTick = r.startTick + 6;
         }
+
+        // Ratchets: N quick hits spread over the note's first two 16ths (or its whole length if
+        // shorter): x2 = 16ths, x3 = 16th triplets, x4 = 32nds on a note of two steps or more.
+        // The last hit carries the rest of the note, including its slide.
+        const int hits = std::clamp (note.ratchet, 1, 4);
+        if (hits > 1)
+        {
+            const int span = std::min (note.lengthTicks, 2 * kTicksPer16th);
+            const int hitLen = std::max (3, span / hits);
+            for (int k = 0; k < hits - 1; ++k)
+            {
+                RenderedNote h = r;
+                const int s0 = note.startTick + k * hitLen;
+                h.startTick = swingTick (s0, rp.swing);
+                h.lengthTicks = std::max (3, swingTick (s0 + hitLen * 3 / 4, rp.swing) - h.startTick);
+                h.slide = false;
+                out.push_back (h);
+            }
+            r.startTick = swingTick (note.startTick + (hits - 1) * hitLen, rp.swing);
+            if (endTick <= r.startTick)
+                endTick = r.startTick + std::max (3, hitLen * 3 / 4);
+        }
+
         r.lengthTicks = endTick - r.startTick;
         out.push_back (r);
+    }
+    return out;
+}
+
+std::vector<RenderedNote> slidesToPitchBend (const std::vector<RenderedNote>& in, int bendRange,
+                                             std::vector<BendPoint>& bends)
+{
+    bends.clear();
+    const int range = std::clamp (bendRange, 1, 48);
+    constexpr int glideTicks = 12; // a 32nd: quick, like an 808 or 303 slide
+    std::vector<RenderedNote> out;
+    const int n = (int) in.size();
+    auto toValue = [range] (int semis) { return std::clamp ((int) std::lround (semis * 8192.0 / range), -8192, 8191); };
+
+    int i = 0;
+    while (i < n)
+    {
+        RenderedNote merged = in[(size_t) i];
+        int j = i;
+        // follow a chain of slides while every target stays inside the bend range
+        while (in[(size_t) j].slide && j + 1 < n && std::abs (in[(size_t) j + 1].pitch - merged.pitch) <= range)
+        {
+            const auto& from = in[(size_t) j];
+            const auto& to = in[(size_t) j + 1];
+            const int v0 = toValue (from.pitch - merged.pitch), v1 = toValue (to.pitch - merged.pitch);
+            const int g = std::max (2, std::min (glideTicks, to.lengthTicks));
+            for (int t = 0; t <= g; t += 2)
+                bends.push_back ({ to.startTick + t, v0 + (v1 - v0) * t / g });
+            ++j;
+        }
+        const auto& last = in[(size_t) j];
+        int end = last.startTick + last.lengthTicks;
+        if (last.slide && j + 1 < n) // slide out of bend range: end where the next note starts
+            end = std::min (end, in[(size_t) j + 1].startTick);
+        merged.lengthTicks = std::max (1, end - merged.startTick);
+        merged.slide = false;
+        out.push_back (merged);
+        if (j > i)
+            bends.push_back ({ end, 0 }); // back to centre before the next note
+        i = j + 1;
     }
     return out;
 }

@@ -104,6 +104,9 @@ AudioProcessorValueTreeState::ParameterLayout BasslineProcessor::createLayout()
     l.add (std::make_unique<AudioParameterInt> (ParameterID { "octave", 1 }, "Octave", -2, 2, 0));
     boolP ("keyFollow", "MIDI Key Follow", false);
     boolP ("preview", "Preview (free-run)", false);
+    l.add (std::make_unique<AudioParameterChoice> (ParameterID { "slideExport", 1 }, "Slides in Exported MIDI",
+                                                   slideExportChoices, 0,
+                                                   AudioParameterChoiceAttributes().withAutomatable (false)));
 
     // sound
     boolP ("synthOn", "Internal Sound", true);
@@ -385,8 +388,8 @@ void BasslineProcessor::publishEvents()
     for (const auto& n : notes)
     {
         const int len = std::clamp (n.lengthTicks, 1, loop - 1);
-        evs.push_back ({ ((n.startTick % loop) + loop) % loop, n.pitch, std::max (1, n.velocity) });
-        evs.push_back ({ (n.startTick + len) % loop, n.pitch, 0 });
+        evs.push_back ({ ((n.startTick % loop) + loop) % loop, n.pitch, std::max (1, n.velocity), n.probability, n.source });
+        evs.push_back ({ (n.startTick + len) % loop, n.pitch, 0, 100, n.source });
     }
     std::stable_sort (evs.begin(), evs.end(), [] (const Event& a, const Event& b) {
         if (a.tick != b.tick)
@@ -398,6 +401,7 @@ void BasslineProcessor::publishEvents()
     pending.count = (int) std::min<size_t> (evs.size(), kMaxEvents);
     std::copy_n (evs.begin(), pending.count, pending.events.begin());
     pending.loopTicks = loop;
+    pending.salt = seed * 2654435761ull + (uint64_t) patternVersion.load();
     pendingDirty = true;
 }
 
@@ -408,6 +412,7 @@ void BasslineProcessor::prepareToPlay (double sr, int)
     synth.prepare (sr);
     wasPlaying = false;
     soundingPitch.fill (-1);
+    skippedPitch.fill (false);
 }
 
 bool BasslineProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
@@ -424,7 +429,22 @@ void BasslineProcessor::allNotesOff (MidiBuffer& out, int samplePos)
             out.addEvent (MidiMessage::noteOff (1, soundingPitch[(size_t) i]), samplePos);
             soundingPitch[(size_t) i] = -1;
         }
+    skippedPitch.fill (false);
     synth.allNotesOff();
+}
+
+bool BasslineProcessor::rollPlays (uint64_t salt, int64_t loopIndex, int group, int probability)
+{
+    if (probability >= 100)
+        return true;
+    if (probability <= 0)
+        return false;
+    // splitmix64 of (pattern, loop pass, note): the same pass always rolls the same way
+    uint64_t z = salt + (uint64_t) loopIndex * 0x9E3779B97F4A7C15ull + (uint64_t) group * 0xD1B54A32D192ED03ull;
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+    z ^= z >> 31;
+    return (int) (z % 100) < probability;
 }
 
 void BasslineProcessor::handleIncomingMidi (const MidiBuffer& in)
@@ -462,6 +482,7 @@ void BasslineProcessor::processBlock (AudioBuffer<float>& buffer, MidiBuffer& mi
             active.count = pending.count;
             std::copy_n (pending.events.begin(), pending.count, active.events.begin());
             active.loopTicks = pending.loopTicks;
+            active.salt = pending.salt;
             pendingDirty = false;
             allNotesOff (out, 0);
         }
@@ -517,12 +538,22 @@ void BasslineProcessor::processBlock (AudioBuffer<float>& buffer, MidiBuffer& mi
                     continue;
                 const int s = jlimit (0, n - 1, (int) ((base + e.tick - startTick) / tps));
                 auto& sp = soundingPitch[(size_t) e.pitch];
-                if (e.velocity > 0)
+                auto& skipped = skippedPitch[(size_t) e.pitch];
+                if (e.velocity > 0 && ! rollPlays (active.salt, k, e.group, e.probability))
                 {
+                    skipped = true; // this pass the note rests; swallow its note-off too
+                }
+                else if (e.velocity > 0)
+                {
+                    skipped = false;
                     if (sp >= 0)
                         out.addEvent (MidiMessage::noteOff (1, sp), s);
                     sp = jlimit (0, 127, e.pitch + tr);
                     out.addEvent (MidiMessage::noteOn (1, sp, (uint8) e.velocity), s);
+                }
+                else if (skipped)
+                {
+                    skipped = false;
                 }
                 else if (sp >= 0)
                 {
@@ -581,11 +612,19 @@ void BasslineProcessor::processBlock (AudioBuffer<float>& buffer, MidiBuffer& mi
 }
 
 //==============================================================================
+const StringArray BasslineProcessor::slideExportChoices { "Overlapping notes (legato)", "Pitch bend, range 2",
+                                                          "Pitch bend, range 12", "Pitch bend, range 24" };
+
 std::vector<uint8_t> BasslineProcessor::currentMidiBytes() const
 {
     const auto& style = bw::getStyles()[(size_t) choice ("style")];
-    return bw::writeMidiFile (bw::render (pattern, currentRenderParams()), pattern.lengthTicks(), lastBpm.load(),
-                              style.name);
+    auto notes = bw::render (pattern, currentRenderParams());
+    static constexpr int ranges[] { 0, 2, 12, 24 };
+    const int range = ranges[jlimit (0, 3, choice ("slideExport"))];
+    std::vector<bw::BendPoint> bends;
+    if (range > 0)
+        notes = bw::slidesToPitchBend (notes, range, bends);
+    return bw::writeMidiFile (notes, pattern.lengthTicks(), lastBpm.load(), style.name, 0, bends);
 }
 
 String BasslineProcessor::suggestedFileName() const
@@ -623,7 +662,7 @@ static String patternToString (const bw::Pattern& p)
     s << p.bars << "|";
     for (const auto& n : p.notes)
         s << n.startTick << "," << n.lengthTicks << "," << n.degree << "," << n.octave << "," << n.velocity << ","
-          << (int) n.slide << "," << (int) n.accent << ";";
+          << (int) n.slide << "," << (int) n.accent << "," << n.probability << "," << n.ratchet << ";";
     return s;
 }
 
@@ -649,6 +688,11 @@ static bool stringToPattern (const String& s, bw::Pattern& p)
         n.velocity = jlimit (1, 127, f[4].getIntValue());
         n.slide = f[5].getIntValue() != 0;
         n.accent = f[6].getIntValue() != 0;
+        if (f.size() >= 9) // older sessions stop at accent
+        {
+            n.probability = jlimit (0, 100, f[7].getIntValue());
+            n.ratchet = jlimit (1, 4, f[8].getIntValue());
+        }
         p.notes.push_back (n);
     }
     p.sort();
@@ -663,6 +707,7 @@ void BasslineProcessor::getStateInformation (MemoryBlock& dest)
     bl.setProperty ("pattern", patternToString (pattern), nullptr);
     bl.setProperty ("seed", String ((int64) seed), nullptr);
     bl.setProperty ("uiScale", uiScale, nullptr);
+    bl.setProperty ("laneMode", laneMode, nullptr);
     bl.setProperty ("edited", patternEdited, nullptr);
     for (size_t i = 0; i < slots.size(); ++i)
         if (slots[i])
@@ -688,6 +733,7 @@ void BasslineProcessor::setStateInformation (const void* data, int size)
     {
         seed = (uint64_t) bl.getProperty ("seed").toString().getLargeIntValue();
         setUiScale ((float) bl.getProperty ("uiScale", 1.0f));
+        setLaneMode ((int) bl.getProperty ("laneMode", 0));
         bw::Pattern p;
         if (stringToPattern (bl.getProperty ("pattern").toString(), p))
             pattern = p;

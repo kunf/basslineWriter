@@ -70,6 +70,12 @@ Pattern mutate (const Pattern& source, const GenParams& params, float amount, ui
 /** Resolves degrees into MIDI pitches, applies swing, gate and slides. */
 std::vector<RenderedNote> render (const Pattern& pattern, const RenderParams& params);
 
+/** For MIDI export: turns each chain of slides into one held note plus pitch-bend
+    ramps (range in semitones, matching the synth's bend range), so slides play on
+    any synth. Slides wider than the range stay as plain notes. */
+std::vector<RenderedNote> slidesToPitchBend (const std::vector<RenderedNote>& notes, int bendRange,
+                                             std::vector<BendPoint>& bends);
+
 /** Sorts the notes and recomputes their natural lengths for the style
     (call after editing notes by hand). */
 void fitLengths (Pattern& pattern, int styleIndex);

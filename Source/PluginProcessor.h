@@ -84,6 +84,8 @@ public:
     bool isPreviewing() const { return previewingFlag.load(); }
     double getBpm() const { return lastBpm.load(); }
 
+    int getLaneMode() const { return laneMode; }          // piano-roll step lane: 0 velocity, 1 chance, 2 repeats
+    void setLaneMode (int m) { laneMode = juce::jlimit (0, 2, m); }
     float getUiScale() const { return uiScale; }
     void setUiScale (float s) { uiScale = juce::jlimit (1.0f, 1.5f, s); }
     const bw::Pattern& getPattern() const { return pattern; }
@@ -96,6 +98,7 @@ public:
     juce::File exportMidiToTempFile();
     juce::String suggestedFileName() const;
     std::vector<uint8_t> currentMidiBytes() const;
+    static const juce::StringArray slideExportChoices; // how slides are written to exported MIDI
 
     double getPlayheadTick() const { return playheadTick.load(); } // <0 when stopped
     int getTranspose() const { return transpose.load(); }
@@ -133,6 +136,7 @@ private:
     bool patternEdited = false, settingsStale = false;
     Notice notice;
     float uiScale = 1.0f;
+    int laneMode = 0;
 
     // change detection (timer)
     juce::String lastGenSignature, lastRenderSignature;
@@ -145,6 +149,8 @@ private:
         int tick;
         int pitch;   // un-transposed
         int velocity; // 0 = note off
+        int probability = 100; // note-ons only: chance per loop pass
+        int group = 0;         // source note: ratchet hits are kept or dropped together
     };
     static constexpr int kMaxEvents = 2048;
     struct EventList
@@ -152,6 +158,7 @@ private:
         std::array<Event, kMaxEvents> events;
         int count = 0;
         int loopTicks = bw::kTicksPerBar * 2;
+        uint64_t salt = 1; // varies the probability rolls per pattern
     };
     EventList pending, active;
     juce::SpinLock eventLock;
@@ -164,6 +171,7 @@ private:
     double expectedTick = -1.0;
     double previewTick = 0.0;
     std::array<int, 128> soundingPitch {}; // base pitch -> transposed pitch sounding (-1 = off)
+    std::array<bool, 128> skippedPitch {}; // base pitch whose note-on lost its probability roll
     std::atomic<double> playheadTick { -1.0 };
     std::atomic<bool> hostPlayingFlag { false }, previewingFlag { false };
     std::atomic<int> transpose { 0 };
@@ -171,6 +179,7 @@ private:
 
     void allNotesOff (juce::MidiBuffer& out, int samplePos);
     void handleIncomingMidi (const juce::MidiBuffer& in);
+    static bool rollPlays (uint64_t salt, int64_t loopIndex, int group, int probability);
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (BasslineProcessor)
 };

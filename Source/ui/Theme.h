@@ -36,7 +36,7 @@ inline const Colour gridBar     { 0xff4a505c };
 inline const Colour kick        { 0xff4a505c };
 inline const Colour playhead    { 0xffffffff };
 
-constexpr int designW = 1060, designH = 640;
+constexpr int designW = 1060, designH = 700;
 constexpr float radius = 6.f;
 
 enum class Weight { Regular, Medium, SemiBold, Bold };

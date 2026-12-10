@@ -39,20 +39,26 @@ The status chip (top right) shows whether the plugin is synced to Live, previewi
 | | Preview / Key follow | See above. |
 | | Bars ‹ › | Patterns longer than 4 bars show 4 bars at a time. The page follows the playhead. |
 | | Slots 1–8 | Click an empty slot to store, click a filled one to recall (the active one gets a blue ring). Right-click to overwrite or clear; overwrites can be undone from the notice. Saved with the project. |
-| | Drag to clip / Save | Export the bassline (see above). |
+| | Drag to clip / Save | Export the bassline (see above). Right-click either one to choose how slides are written: overlapping notes (legato, the default) or pitch bend with a range of 2, 12 or 24 semitones. Pitch bend makes 808 slides play on any synth; set the synth's bend range to match. |
 | Pattern | Density, Complexity, Octaves, Slides, Humanize | Generation settings. Moving one re-rolls from the same seed, so changes stay related. Once you've hand-edited notes, moving these no longer replaces your edits; GENERATE turns into **APPLY** instead. |
 | Groove (live) | Swing, Gate, Octave (−/+) | Applied in real time without changing the pattern. The roll draws notes swung, as you hear them. |
 | Sound | Preset, On, Tone, Reso, Drive, Glide, Decay, Level | The built-in mono bass synth. Overlapping notes glide, as 808 and 303 slides do. |
 
-The window can be resized from the corner (100–150 %); the size is saved with the project.
+The window can be resized from the corner (100–150 %); the size and the step lane's mode are saved with the project.
 
 **Piano roll:** the rows are locked to the scale, and a hint strip with a legend sits under it.
 - Click an empty cell to add a note.
 - Drag a note to move it.
 - Double-click a note to delete it.
-- Right-click a note for a menu: slide into next note, octave jump, accent, delete.
+- Right-click a note for a menu: slide into next note, octave jump, accent, chance, repeats, delete.
 - Shift-click toggles an octave jump; Alt-click toggles an accent.
 - Accented notes are lighter with a corner notch; octave jumps have an outline; amber lines are glides (a "slide" to the same note is drawn as one held note).
+- Notes with a chance below 100% are fainter with a dashed edge. Notes with repeats show split marks where each hit falls.
+
+**Step lane** (under the notes): pick **VELOCITY**, **CHANCE** or **REPEATS** on its left, then click or drag across the bars.
+- **Velocity:** how hard each note plays.
+- **Chance:** how likely the note is to play on each pass of the loop (5% steps), so the line keeps moving while it plays. Each pass rolls the same way every time, so a looped section in Live repeats exactly. Exports (drag and SAVE) always contain every note.
+- **Repeats:** play the note as 2, 3 or 4 quick hits spread over its first two 16ths: ×2 = 16ths, ×3 = 16th triplets, ×4 = 32nds (on shorter notes they're twice as fast). Use it for trap 808 rolls and tech house stutters. MUTATE also adds repeats in trap, drill and phonk styles.
 
 The lane above the notes is a drum reference: **KICK** (four on the floor) for house, acid and garage styles, and **DRUMS** (kick on 1 and the "a" of 3, outlined snare on beat 3) for trap, drill and phonk. In kick-avoiding styles, a red dot marks any note that lands on a kick.
 
@@ -64,9 +70,9 @@ These come from a survey of about 17 similar tools: Scaler 3, Mixed In Key Capta
 
 | | Feature | Seen in | Notes |
 |---|---|---|---|
-| [ ] | **Per-step probability** | 303 M4L devices (partly) | Each note gets a 0–100% chance to play on every loop, so the bassline keeps moving while it plays. Shown as a lane under the piano roll. |
-| [ ] | **Ratchets / note repeats** | **gap** | Split a step into 2, 3 or 4 hits (16th triplets / 32nds). Gives trap 808 rolls and tech house stutters. The generator already makes trap rolls; this exposes them per step. |
-| [ ] | **808 slides that survive MIDI export** | **gap** (FL Studio's slide notes only) | Optionally write glides as pitch-bend curves with a configurable bend range, so slides play on any synth, not only mono synths with legato glide. Users ask for this a lot. |
+| [x] | **Per-step probability** | 303 M4L devices (partly) | Each note gets a 0–100% chance to play on every loop, so the bassline keeps moving while it plays. Shown as a lane under the piano roll. |
+| [x] | **Ratchets / note repeats** | **gap** | Split a step into 2, 3 or 4 hits (16th triplets / 32nds). Gives trap 808 rolls and tech house stutters. The generator already makes trap rolls; this exposes them per step. |
+| [x] | **808 slides that survive MIDI export** | **gap** (FL Studio's slide notes only) | Optionally write glides as pitch-bend curves with a configurable bend range, so slides play on any synth, not only mono synths with legato glide. Users ask for this a lot. |
 | [ ] | **Follow chords from incoming MIDI** | Scaler, Bass Dragon, Bassliner, Captain Deep | Detect chord roots and key from a chord clip routed into the plugin, then build the bassline on those roots instead of the Chord Roots menu. |
 | [ ] | **Kick-aware generation from your real kick** | **gap** | Feed the kick pattern in as MIDI (or pick a kick template). House styles keep off it; trap and drill 808s lock to it. This goes beyond the current fixed 4/4 AVOID KICK. |
 | [ ] | **Mood picker** | Scaler 3 (mood suggestions) | Dark / Hypnotic / Uplifting / Aggressive moods that weight note choices (minor 2nds and tritones for dark, 5ths and octaves for hypnotic). A friendlier way in than Scale + Complexity. |
@@ -82,7 +88,7 @@ These come from a survey of about 17 similar tools: Scaler 3, Mixed In Key Capta
 | [ ] | **Fill / turnaround button** | Reason Bassline Gen (fills) | Regenerate only the last bar (or last beat) as a fill. |
 | [ ] | **Lock zones** | Bassliner | Lock a range of bars or steps and regenerate only the rest. |
 | [ ] | **Odd-length / polymetric patterns** | 303 devices, Live Euclidean | 12, 13 or 15-step acid loops played over a 4/4 kick, plus Euclidean rhythm mode. |
-| [ ] | **Velocity / accent lane** | Cthulhu, Live Velocity Shaper | Draw velocities and accents under the piano roll; velocity-shape presets. |
+| [x] | **Velocity / accent lane** | Cthulhu, Live Velocity Shaper | Draw velocities and accents under the piano roll; velocity-shape presets. |
 | [ ] | **Groove templates** | Ableton groove pool | Beyond swing: MPC 16 swing, shuffle feels, and push/pull timing per step. |
 | [ ] | **Like / dislike learning** | Bassliner | Thumbs up/down nudges the style's pitch and rhythm weights over time. Runs offline. |
 | [ ] | **Favorites browser** | rare | Name, tag and audition saved patterns across projects (an extension of the 8 slots). |
@@ -119,7 +125,7 @@ The roadmap grouped into batches that share code, so each batch is one focused p
 | Batch | Theme | Items | Why this order |
 |---|---|---|---|
 | **0** | Verify in Live | Test in Ableton Live 12 on macOS and Windows (drag-to-clip, MIDI From, key follow) | Find hosting problems before building more on top. |
-| **1** | Per-step data | Per-step probability, ratchets, velocity / accent lane, 808 slides as pitch bend in exports | All extend the note model, the renderer and the piano roll lanes. Most later features rely on this richer note data. |
+| **1** ✅ | Per-step data | Per-step probability, ratchets, velocity / accent lane, 808 slides as pitch bend in exports | All extend the note model, the renderer and the piano roll lanes. Most later features rely on this richer note data. |
 | **2** | Harmony | Mood picker, scale per chord, borrowed notes / key change, matching chords from the bassline | All live in the generator's pitch choice (`Theory`, `Generator`). Building scale per chord first makes chord following in batch 3 simpler. |
 | **3** | MIDI input | Follow chords from incoming MIDI, kick-aware generation from your real kick, record your own line then vary it, slot switching via MIDI | Share one MIDI-input capture path in the processor and feed batch 2's harmony code. |
 | **4** | Variation over time | Infinite / evolve mode, fill / turnaround button, lock zones, odd-length / polymetric patterns, groove templates | Playback-time and partial regeneration. Lock zones and fills reuse the lock logic; evolve reuses fills. |

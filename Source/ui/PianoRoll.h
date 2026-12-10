@@ -14,6 +14,10 @@
 
     A drum reference lane (genre aware) runs above the notes; notes that land on a
     kick in kick-avoiding styles are marked. Long patterns are shown 4 bars per page.
+
+    The step lane under the notes edits one per-note value at a time, chosen in its
+    gutter: VELOCITY, CHANCE (probability per loop pass) or REPEATS (ratchets 1-4).
+    Click or drag across the bars to set them.
 */
 class PianoRoll : public juce::Component, public juce::SettableTooltipClient, private juce::Timer
 {
@@ -35,14 +39,23 @@ public:
     int barsPerPage() const;
     std::function<void()> onPageChange;
 
+    enum class LaneMode { Velocity, Chance, Repeats };
+    LaneMode getLaneMode() const { return (LaneMode) proc.getLaneMode(); }
+
 private:
     void timerCallback() override;
-    const bw::Pattern& shown() const { return dragging ? editPattern : proc.getPattern(); }
+    const bw::Pattern& shown() const { return dragging || laneDragging ? editPattern : proc.getPattern(); }
 
     struct Range { int lo, hi; };
     Range laneRange() const;
     juce::Rectangle<float> gridArea() const;
     juce::Rectangle<float> drumLane() const;
+    juce::Rectangle<float> stepLane() const;
+    juce::Rectangle<float> laneModeRow (int i) const;
+    juce::Rectangle<float> laneBar (int index) const;
+    int laneNoteAt (float x) const;
+    void setLaneValue (int index, float y);
+    void paintStepLane (juce::Graphics& g);
     int viewStartTick() const;
     int viewLengthTicks() const;
     float tickToX (int tick) const;          // tick in pattern time, unswung
@@ -64,6 +77,7 @@ private:
     Range frozenRange { 0, 0 };
     bw::Pattern editPattern;
     int page = 0;
+    bool laneDragging = false;
 
     int lastVersion = -1;
     double lastPlayhead = -2.0;

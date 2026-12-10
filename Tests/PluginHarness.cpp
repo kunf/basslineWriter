@@ -181,13 +181,91 @@ int main (int argc, char** argv)
         EXPECT (proc->getPattern() == a && proc->getSeed() == 424242, "typed seed recalls the same bassline");
     }
 
+    // per-note chance: some passes rest, the same pass always rolls the same way, nothing hangs
+    {
+        auto pat = proc->getPattern();
+        for (auto& n : pat.notes)
+            n.probability = 50;
+        proc->setPattern (pat);
+        pump (100);
+        const int loops = 8;
+        ph.playing = false; run (*proc, ph, 0.1); ph.playing = true; ph.ppq = 0;
+        const auto half = run (*proc, ph, pat.bars * 4 * loops);
+        const int full = (int) bw::render (pat, proc->currentRenderParams()).size() * loops;
+        std::printf ("  chance 50%%: %d of %d note-ons, %d offs\n", half.noteOns, full, half.noteOffs);
+        EXPECT (half.noteOns > full / 5 && half.noteOns < full * 4 / 5, "50% chance plays about half the notes");
+        EXPECT (std::abs (half.noteOns - half.noteOffs) <= 1, "skipped notes leave no hanging note-offs or stuck notes");
+
+        for (auto& n : pat.notes)
+            n.probability = 0;
+        proc->setPattern (pat);
+        pump (100);
+        EXPECT (run (*proc, ph, pat.bars * 4).noteOns == 0, "0% chance mutes every note");
+    }
+
+    // ratchets: every hit is played
+    {
+        auto pat = proc->getPattern();
+        for (auto& n : pat.notes)
+        {
+            n.probability = 100;
+            n.ratchet = 3;
+            n.slide = false;
+        }
+        proc->setPattern (pat);
+        pump (100);
+        ph.playing = false; run (*proc, ph, 0.1); ph.playing = true; ph.ppq = 0;
+        const auto rr = run (*proc, ph, pat.bars * 4 - 0.01);
+        std::printf ("  ratchet x3: %d note-ons for %d notes\n", rr.noteOns, (int) pat.notes.size());
+        EXPECT (rr.noteOns >= (int) pat.notes.size() * 3 - 1 && rr.noteOns <= (int) pat.notes.size() * 3 + 1, "x3 repeats play three hits per note");
+        pat.notes.front().probability = 75;
+        pat.notes.front().ratchet = 2;
+        proc->setPattern (pat);
+    }
+
+    // slides exported as pitch bend
+    {
+        auto pat = proc->getPattern();
+        for (auto& n : pat.notes)
+            n.ratchet = 1;
+        pat.notes[0].slide = true; // into a different pitch
+        pat.notes[1].degree = pat.notes[0].degree + 2;
+        pat.notes[1].octave = pat.notes[0].octave;
+        proc->setPattern (pat);
+        setParam (*proc, "slideExport", 2.f); // range 12
+        MidiFile mf;
+        const auto bytes = proc->currentMidiBytes();
+        MemoryInputStream in (bytes.data(), bytes.size(), false);
+        EXPECT (mf.readFrom (in), "pitch-bend export parses");
+        int bendsSeen = 0, lastBend = -1;
+        for (const auto* ev : *mf.getTrack (0))
+            if (ev->message.isPitchWheel())
+            {
+                ++bendsSeen;
+                lastBend = ev->message.getPitchWheelValue();
+            }
+        EXPECT (bendsSeen > 2 && lastBend == 8192, "slides become pitch-bend ramps that end centred");
+        setParam (*proc, "slideExport", 0.f);
+        const auto plain = proc->currentMidiBytes();
+        MidiFile mf2;
+        MemoryInputStream in2 (plain.data(), plain.size(), false);
+        mf2.readFrom (in2);
+        int bends2 = 0;
+        for (const auto* ev : *mf2.getTrack (0))
+            bends2 += ev->message.isPitchWheel() ? 1 : 0;
+        EXPECT (bends2 == 0, "legato export writes no pitch bend");
+        pat.notes.back().probability = 35;
+        pat.notes.back().ratchet = 4;
+        proc->setPattern (pat);
+    }
+
     // state round trip
     MemoryBlock state;
     proc->getStateInformation (state);
     auto proc2 = std::make_unique<BasslineProcessor>();
     proc2->setStateInformation (state.getData(), (int) state.getSize());
     pump (400); // timers must not overwrite the restored pattern
-    EXPECT (proc2->getPattern() == proc->getPattern(), "state restores pattern");
+    EXPECT (proc2->getPattern() == proc->getPattern(), "state restores pattern (incl. chance and repeats)");
     EXPECT (proc2->slotUsed (2), "state restores slots");
     EXPECT (proc2->currentGenParams().style == 7, "state restores parameters");
 
@@ -201,7 +279,8 @@ int main (int argc, char** argv)
         int ons = 0;
         for (const auto* ev : *mf.getTrack (0))
             ons += ev->message.isNoteOn() ? 1 : 0;
-        EXPECT (ons == (int) proc->getPattern().notes.size(), "exported .mid contains every note");
+        EXPECT (ons == (int) bw::render (proc->getPattern(), proc->currentRenderParams()).size(),
+                "exported .mid contains every note and repeat");
         std::printf ("  exported: %s\n", f.getFileName().toRawUTF8());
     }
 
@@ -221,6 +300,17 @@ int main (int argc, char** argv)
         ph.playing = true;
         run (*proc, ph, 3);
         proc->storeSlot (1); // show an active slot in the capture
+        if (st != 0) // show chance and repeats in the captures
+        {
+            auto pat = proc->getPattern();
+            for (size_t i = 0; i < pat.notes.size(); ++i)
+            {
+                if (i % 4 == 1) pat.notes[i].probability = 50;
+                if (i % 5 == 2) pat.notes[i].ratchet = st == 9 ? 3 : 2;
+            }
+            proc->setPattern (pat);
+        }
+        proc->setLaneMode (st == 9 ? 2 : st == 6 ? 1 : 0);
         std::unique_ptr<AudioProcessorEditor> ed (proc->createEditor());
         ed->setVisible (true);
         pump (300);

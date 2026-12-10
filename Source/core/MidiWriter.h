@@ -14,5 +14,6 @@ std::vector<uint8_t> writeMidiFile (const std::vector<RenderedNote>& notes,
                                     int lengthTicks,
                                     double bpm,
                                     const std::string& trackName,
-                                    int channel = 0);
+                                    int channel = 0,
+                                    const std::vector<BendPoint>& bends = {});
 } // namespace bw
