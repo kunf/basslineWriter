@@ -85,7 +85,7 @@ public:
     double getBpm() const { return lastBpm.load(); }
 
     float getUiScale() const { return uiScale; }
-    void setUiScale (float s) { uiScale = juce::jlimit (0.75f, 1.5f, s); }
+    void setUiScale (float s) { uiScale = juce::jlimit (1.0f, 1.5f, s); }
     const bw::Pattern& getPattern() const { return pattern; }
     uint64_t getSeed() const { return seed; }
 

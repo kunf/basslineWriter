@@ -9,7 +9,7 @@
 class MainView;
 
 /** The plugin window. All controls live in MainView, laid out at the 1060x640
-    design size; the editor scales it (75-150 %, fixed aspect) so the UI stays
+    design size; the editor scales it (100-150 %, fixed aspect) so the UI stays
     readable on laptops and 4K screens alike. */
 class BasslineEditor : public juce::AudioProcessorEditor
 {

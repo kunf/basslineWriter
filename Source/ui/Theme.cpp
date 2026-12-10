@@ -21,6 +21,17 @@ Font font (float size, Weight w)
 {
     return Font (FontOptions (typeface (w)).withHeight (size));
 }
+
+void drawCaution (Graphics& g, Rectangle<float> a, Colour c)
+{
+    const auto r = a.withSizeKeepingCentre (12.f, 11.f);
+    Path tri;
+    tri.addTriangle (r.getCentreX(), r.getY(), r.getRight(), r.getBottom(), r.getX(), r.getBottom());
+    g.setColour (c);
+    g.strokePath (tri, PathStrokeType (1.3f, PathStrokeType::curved, PathStrokeType::rounded));
+    g.drawLine (r.getCentreX(), r.getY() + 4.f, r.getCentreX(), r.getBottom() - 3.5f, 1.4f);
+    g.fillEllipse (r.getCentreX() - 0.8f, r.getBottom() - 2.4f, 1.6f, 1.6f);
+}
 } // namespace Theme
 
 //==============================================================================
@@ -58,6 +69,16 @@ static void drawIcon (Graphics& g, const String& icon, Rectangle<float> r, Colou
         p.lineTo (P (16, 15));
         p.startNewSubPath (P (12.5f, 11));
         p.lineTo (P (12.5f, 18.5f));
+    }
+    else if (icon == "minus" || icon == "plus")
+    {
+        p.startNewSubPath (P (6, 12));
+        p.lineTo (P (18, 12));
+        if (icon == "plus")
+        {
+            p.startNewSubPath (P (12, 6));
+            p.lineTo (P (12, 18));
+        }
     }
     else if (icon == "prev" || icon == "next")
     {
@@ -174,7 +195,7 @@ void BasslineLookAndFeel::drawButtonBackground (Graphics& g, Button& b, const Co
     {
         g.setColour (over ? Theme::control.withAlpha (0.6f) : Colours::transparentBlack);
         g.fillRoundedRectangle (r, Theme::radius);
-        g.setColour (on ? Theme::accentLine : Theme::line);
+        g.setColour (on && b.isEnabled() ? Theme::accentLine : Theme::line);
         g.drawRoundedRectangle (r, Theme::radius, 1.f);
         return;
     }
@@ -216,13 +237,13 @@ void BasslineLookAndFeel::drawButtonText (Graphics& g, TextButton& b, bool, bool
 
     if (props["switch"])
     {
-        const bool on = b.getToggleState();
+        const bool on = b.getToggleState() && enabled;
         const float tw = GlyphArrangement::getStringWidth (f, text) + tracking * (float) text.length();
         const float total = 7.f + 7.f + tw;
         float x0 = r.getCentreX() - total * 0.5f;
         g.setColour (on ? Theme::accent : Theme::ledOff);
         g.fillEllipse (x0, r.getCentreY() - 3.5f, 7.f, 7.f);
-        g.setColour (on ? Theme::text : Theme::dim);
+        g.setColour (on ? Theme::text : (enabled ? Theme::dim : Theme::faint));
         g.drawText (text, Rectangle<float> (x0 + 14.f, r.getY(), tw + 4.f, r.getHeight()), Justification::centredLeft);
         return;
     }
@@ -277,6 +298,17 @@ void BasslineLookAndFeel::drawTooltip (Graphics& g, const String& text, int widt
     g.setColour (Theme::text);
     g.setFont (Theme::font (12.f, Theme::Weight::Medium));
     g.drawFittedText (text, Rectangle<int> (width, height).reduced (10, 6), Justification::centredLeft, 4);
+}
+
+void BasslineLookAndFeel::drawCornerResizer (Graphics& g, int w, int h, bool over, bool dragging)
+{
+    // three short grip lines kept inside the outer corner, clear of the panels
+    g.setColour (over || dragging ? Theme::dim : Theme::faint);
+    for (int i = 1; i <= 3; ++i)
+    {
+        const float d = 3.f * (float) i + 1.f;
+        g.drawLine ((float) w - d, (float) h - 1.5f, (float) w - 1.5f, (float) h - d, 1.f);
+    }
 }
 
 Rectangle<int> BasslineLookAndFeel::getTooltipBounds (const String& tip, Point<int> pos, Rectangle<int> parent)

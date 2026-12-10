@@ -50,11 +50,10 @@ public:
     {
         attachment = std::make_unique<ParameterAttachment> (param, [this] (float) { repaint(); });
         attachment->sendInitialUpdate();
+        down.getProperties().set ("icon", "minus");
+        up.getProperties().set ("icon", "plus");
         for (auto* b : { &down, &up })
-        {
-            b->getProperties().set ("small", true);
             addAndMakeVisible (*b);
-        }
         down.setTitle ("Octave down");
         up.setTitle ("Octave up");
         down.onClick = [this] { step (-1); };
@@ -82,7 +81,7 @@ private:
     }
     RangedAudioParameter& param;
     std::unique_ptr<ParameterAttachment> attachment;
-    TextButton down { "-" }, up { "+" };
+    TextButton down, up;
 };
 
 /** Pattern slot chip: click empty = store, click filled = recall, right-click = menu. */
@@ -234,6 +233,11 @@ public:
         if (proc.isHostPlaying()) t = "Synced" + dotSep + bpm;
         else if (proc.isPreviewing()) t = "Preview" + dotSep + bpm;
         else t = "Stopped" + dotSep + bpm;
+        if (tempoOutsideStyle())
+        {
+            const auto& st = bw::getStyles()[(size_t) proc.currentGenParams().style];
+            t << dotSep << "style " << st.bpmLow << "-" << st.bpmHigh;
+        }
         const int tr = proc.getTranspose();
         if (proc.apvts.getRawParameterValue ("keyFollow")->load() > 0.5f && tr != 0)
         {
@@ -247,16 +251,19 @@ public:
         auto r = getLocalBounds().toFloat();
         const auto t = text();
         const auto f = Theme::font (12.f, Theme::Weight::SemiBold);
-        const float w = GlyphArrangement::getStringWidth (f, t) + 34.f;
+        const bool caution = tempoOutsideStyle();
+        const float w = jmin ((float) getWidth(), GlyphArrangement::getStringWidth (f, t) + (caution ? 52.f : 34.f));
         r = r.removeFromRight (w);
         g.setColour (Theme::control);
         g.fillRoundedRectangle (r, Theme::radius);
         const auto dot = proc.isHostPlaying() ? Theme::live : proc.isPreviewing() ? Theme::accent : Theme::faint;
         g.setColour (dot);
         g.fillEllipse (r.getX() + 12.f, r.getCentreY() - 3.5f, 7.f, 7.f);
-        g.setColour (tempoOutsideStyle() ? Theme::warn : Theme::text);
+        g.setColour (Theme::text);
         g.setFont (f);
-        g.drawText (t, r.withTrimmedLeft (26.f), Justification::centredLeft);
+        g.drawText (t, r.withTrimmedLeft (26.f).withTrimmedRight (caution ? 18.f : 0.f), Justification::centredLeft);
+        if (caution)
+            Theme::drawCaution (g, r.removeFromRight (26.f), Theme::text);
         const auto& st = bw::getStyles()[(size_t) proc.currentGenParams().style];
         const String tip = tempoOutsideStyle()
                                ? "Live's tempo is outside this style's usual " + String (st.bpmLow) + "-" + String (st.bpmHigh) + " BPM"
@@ -505,7 +512,7 @@ public:
         g.fillRect (0, 53, getWidth(), 45);
         g.setColour (Theme::line);
         g.fillRect (0, 98, getWidth(), 1);
-        g.fillRect (377, 64, 1, 22); // separator after undo/redo
+        g.fillRect (403, 64, 1, 22); // separator after undo/redo
         g.fillRect (850, 114, 1, 18); // separator before drag
 
         g.setColour (Theme::text);
@@ -521,7 +528,7 @@ public:
                     Justification::centredRight);
 
         // hint strip + legend under the roll
-        drawHints (g, Rectangle<int> (14, 437, getWidth() - 28, 22));
+        drawHints (g, Rectangle<int> (14, 447, getWidth() - 28, 22));
 
         // bottom panels
         drawPanel (g, patternPanel, "Pattern",
@@ -538,24 +545,24 @@ public:
             c.label.setBounds (x, 6, w, 14);
             c.box.setBounds (x, 21, w, 26);
         };
-        placeCombo (style, 186, 216);
-        placeCombo (key, 410, 56);
-        placeCombo (scale, 474, 138);
-        placeCombo (bars, 620, 82);
-        placeCombo (progression, 710, 126);
-        status.setBounds (846, 13, 200, 26);
+        placeCombo (style, 186, 204);
+        placeCombo (key, 398, 56);
+        placeCombo (scale, 462, 132);
+        placeCombo (bars, 602, 78);
+        placeCombo (progression, 688, 120);
+        status.setBounds (814, 13, 232, 26);
 
         // action row
         generateBtn.setBounds (14, 60, 116, 30);
-        mutateBox = { 138, 60, 170, 30 };
-        mutateBtn.setBounds (mutateBox.getX(), 60, 78, 30);
-        mutation.setBounds (mutateBox.getX() + 84, 60, 50, 30);
-        undoBtn.setBounds (316, 60, 28, 30);
-        redoBtn.setBounds (346, 60, 28, 30);
-        lockRhythm.button.setBounds (388, 60, 124, 30);
-        lockPitch.button.setBounds (518, 60, 114, 30);
-        avoidKick.button.setBounds (638, 60, 114, 30);
-        notice.setBounds (764, 60, 282, 30);
+        mutateBox = { 138, 60, 192, 30 };
+        mutateBtn.setBounds (mutateBox.getX(), 60, 76, 30);
+        mutation.setBounds (mutateBox.getX() + 82, 60, 70, 30);
+        undoBtn.setBounds (338, 60, 28, 30);
+        redoBtn.setBounds (368, 60, 28, 30);
+        lockRhythm.button.setBounds (410, 60, 124, 30);
+        lockPitch.button.setBounds (540, 60, 114, 30);
+        avoidKick.button.setBounds (660, 60, 114, 30);
+        notice.setBounds (784, 60, 262, 30);
 
         // roll header
         rollTitle.setBounds (14, 109, 290, 26);
@@ -570,16 +577,20 @@ public:
         dragBtn.setBounds (860, 109, 120, 26);
         saveBtn.setBounds (986, 109, 60, 26);
 
-        roll.setBounds (14, 142, getWidth() - 28, 292);
+        roll.setBounds (14, 142, getWidth() - 28, 302);
 
         // panels
-        patternPanel = { 14, 466, 372, 162 };
-        groovePanel = { 396, 466, 214, 162 };
-        soundPanel = { 620, 466, 426, 162 };
+        patternPanel = { 14, 476, 372, 152 };
+        groovePanel = { 396, 476, 214, 152 };
+        soundPanel = { 620, 476, 426, 152 };
         layoutKnobs (patternPanel, { &density, &complexity, &octaveJumps, &slides, &humanize });
         layoutKnobs (groovePanel.withTrimmedRight (82), { &swing, &gate });
-        octaveLabel.setBounds (groovePanel.getRight() - 92, 524, 80, 16);
-        octave.setBounds (groovePanel.getRight() - 92, 548, 80, 30);
+        {
+            // align with the small knobs: same caption row, stepper centred on the knob row
+            const int y0 = groovePanel.getY() + 34 + (groovePanel.getHeight() - 40 - (16 + 18 + 56 + 20)) / 2 + 10;
+            octaveLabel.setBounds (groovePanel.getRight() - 92, y0, 80, 16);
+            octave.setBounds (groovePanel.getRight() - 92, y0 + 18 + 24 - 15, 80, 30);
+        }
         layoutKnobs (soundPanel, { &tone, &resonance, &drive, &glide, &decay, &level });
         sound.box.setBounds (soundPanel.getRight() - 222, soundPanel.getY() + 9, 156, 26);
         synthOn.button.setBounds (soundPanel.getRight() - 60, soundPanel.getY() + 10, 48, 24);
@@ -627,14 +638,14 @@ private:
 
     void layoutKnobs (Rectangle<int> panelArea, std::initializer_list<Knob*> knobs)
     {
-        auto area = panelArea.reduced (10, 0).withTrimmedTop (36).withTrimmedBottom (8);
+        auto area = panelArea.reduced (10, 0).withTrimmedTop (34).withTrimmedBottom (6);
         const int w = area.getWidth() / (int) knobs.size();
-        const int blockH = 16 + 18 + 60 + 20; // label + gap + big knob + value
+        const int blockH = 16 + 18 + 56 + 20; // label + gap + big knob + value
         const int y0 = area.getY() + (area.getHeight() - blockH) / 2;
         int x = area.getX();
         for (auto* k : knobs)
         {
-            const int size = k->big ? 60 : 50;
+            const int size = k->big ? 56 : 48;
             const int top = y0 + (k->big ? 0 : 10);
             k->label.setBounds (x, top, w, 16);
             k->slider.setBounds (x + (w - 70) / 2, top + 18, 70, size + 20);
@@ -654,10 +665,15 @@ private:
         g.drawText (title, r.getX() + 14, r.getY() + 10, 120, 22, Justification::centredLeft);
         if (note.isNotEmpty())
         {
-            g.setColour (highlight ? Theme::warn : Theme::dim);
+            int nx = r.getX() + 22 + (int) GlyphArrangement::getStringWidth (tf, title);
+            if (highlight)
+            {
+                Theme::drawCaution (g, Rectangle<float> ((float) nx, (float) r.getY() + 10.f, 14.f, 22.f), Theme::text);
+                nx += 20;
+            }
+            g.setColour (highlight ? Theme::text : Theme::dim);
             g.setFont (Theme::font (11.5f, Theme::Weight::Medium));
-            g.drawText (note, r.getX() + 22 + (int) GlyphArrangement::getStringWidth (tf, title), r.getY() + 10,
-                        r.getWidth() - 120, 22, Justification::centredLeft);
+            g.drawText (note, nx, r.getY() + 10, r.getRight() - nx - 10, 22, Justification::centredLeft);
         }
     }
 
@@ -681,10 +697,17 @@ private:
 
         // legend, right aligned
         struct Item { String name; int kind; };
-        const Item items[] = { { "note", 0 }, { "accent", 1 }, { "slide", 2 }, { "octave jump", 3 }, { "on the kick", 4 } };
+        const auto gp = proc.currentGenParams();
+        const auto& st = bw::getStyles()[(size_t) gp.style];
+        const bool fourFloor = st.genre == bw::Genre::TechHouse || st.genre == bw::Genre::House || st.genre == bw::Genre::Acid;
+        std::vector<Item> items { { "note", 0 }, { "accent", 1 }, { "slide", 2 }, { "octave jump", 3 } };
+        if (st.avoidKick && gp.avoidKick)
+            items.push_back ({ "on the kick", 4 });
+        if (! fourFloor)
+            items.push_back ({ "snare", 5 });
         const auto f = Theme::font (11.5f, Theme::Weight::Regular);
         int x = r.getRight();
-        for (int i = (int) std::size (items) - 1; i >= 0; --i)
+        for (int i = (int) items.size() - 1; i >= 0; --i)
         {
             const int tw = (int) GlyphArrangement::getStringWidth (f, items[i].name);
             x -= tw;
@@ -709,6 +732,7 @@ private:
                 case 2: g.setColour (Theme::slide); g.fillRect (sw.withSizeKeepingCentre (14.f, 2.5f)); break;
                 case 3: g.setColour (Theme::text); g.drawRoundedRectangle (sw, 2.f, 1.3f); break;
                 case 4: g.setColour (Theme::error); g.fillEllipse (sw.withSizeKeepingCentre (6.f, 6.f)); break;
+                case 5: g.setColour (Theme::dim); g.fillRoundedRectangle (sw.withSizeKeepingCentre (14.f, 4.f), 2.f); break;
                 default: break;
             }
             x -= 16;
@@ -733,6 +757,20 @@ private:
 
     void timerCallback() override
     {
+        const auto gp = proc.currentGenParams();
+        const bool kickAware = bw::getStyles()[(size_t) gp.style].avoidKick;
+        if (kickAware != avoidKick.button.isEnabled())
+        {
+            avoidKick.button.setEnabled (kickAware);
+            avoidKick.button.setTooltip (kickAware ? "Keep house basslines off the 4/4 kick (sidechain friendly)"
+                                                   : "This style's 808 locks to the kick, so Avoid kick doesn't apply");
+        }
+        const String legendSig = String (gp.style) + "/" + String ((int) gp.avoidKick);
+        if (legendSig != lastLegendSig)
+        {
+            lastLegendSig = legendSig;
+            repaint (0, 447, getWidth(), 22);
+        }
         undoBtn.setEnabled (proc.canUndo());
         redoBtn.setEnabled (proc.canRedo());
         const bool stale = proc.hasStaleSettings();
@@ -798,6 +836,7 @@ private:
     Rectangle<int> mutateBox, patternPanel, groovePanel, soundPanel;
     std::unique_ptr<FileChooser> chooser;
     bool wasStale = false, wasEdited = false;
+    String lastLegendSig;
 };
 
 //==============================================================================
@@ -810,7 +849,7 @@ BasslineEditor::BasslineEditor (BasslineProcessor& p) : AudioProcessorEditor (p)
     tooltips = std::make_unique<TooltipWindow> (this, 600);
 
     setResizable (true, true);
-    setResizeLimits (Theme::designW * 3 / 4, Theme::designH * 3 / 4, Theme::designW * 3 / 2, Theme::designH * 3 / 2);
+    setResizeLimits (Theme::designW, Theme::designH, Theme::designW * 3 / 2, Theme::designH * 3 / 2); // never below 100%: 11px captions stay readable at 1x
     if (auto* c = getConstrainer())
         c->setFixedAspectRatio ((double) Theme::designW / (double) Theme::designH);
     const float s = proc.getUiScale();

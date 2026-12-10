@@ -220,6 +220,7 @@ int main (int argc, char** argv)
         pump (200);
         ph.playing = true;
         run (*proc, ph, 3);
+        proc->storeSlot (1); // show an active slot in the capture
         std::unique_ptr<AudioProcessorEditor> ed (proc->createEditor());
         ed->setVisible (true);
         pump (300);

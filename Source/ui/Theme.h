@@ -24,7 +24,6 @@ inline const Colour ledOff      { 0xff3a3e47 };
 inline const Colour slotFull    { 0xff323743 };
 inline const Colour live        { 0xff46d38a };
 inline const Colour slide       { 0xfff0b23e };
-inline const Colour warn        { 0xfff0b23e };
 inline const Colour error       { 0xffff6b6b };
 inline const Colour note        { 0xff4d9fff };
 inline const Colour noteAccent  { 0xffb8d8ff };
@@ -42,6 +41,9 @@ constexpr float radius = 6.f;
 
 enum class Weight { Regular, Medium, SemiBold, Bold };
 juce::Font font (float size, Weight w = Weight::Medium);
+
+/** Caution mark (outlined triangle with !): warnings never rely on colour alone. */
+void drawCaution (juce::Graphics&, juce::Rectangle<float> area, juce::Colour);
 } // namespace Theme
 
 class BasslineLookAndFeel : public juce::LookAndFeel_V4
@@ -63,6 +65,7 @@ public:
     juce::Font getPopupMenuFont() override;
     juce::Label* createSliderTextBox (juce::Slider&) override;
     void drawTooltip (juce::Graphics&, const juce::String& text, int width, int height) override;
+    void drawCornerResizer (juce::Graphics&, int w, int h, bool isMouseOver, bool isMouseDragging) override;
     juce::Rectangle<int> getTooltipBounds (const juce::String& tipText, juce::Point<int> screenPos,
                                            juce::Rectangle<int> parentArea) override;
 

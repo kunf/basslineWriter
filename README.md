@@ -44,7 +44,7 @@ The status chip (top right) shows whether the plugin is synced to Live, previewi
 | Groove (live) | Swing, Gate, Octave (−/+) | Applied in real time without changing the pattern. The roll draws notes swung, as you hear them. |
 | Sound | Preset, On, Tone, Reso, Drive, Glide, Decay, Level | The built-in mono bass synth. Overlapping notes glide, as 808 and 303 slides do. |
 
-The window can be resized from the corner (75–150 %); the size is saved with the project.
+The window can be resized from the corner (100–150 %); the size is saved with the project.
 
 **Piano roll:** the rows are locked to the scale, and a hint strip with a legend sits under it.
 - Click an empty cell to add a note.

@@ -233,10 +233,10 @@ void PianoRoll::paint (Graphics& g)
             g.setColour (Theme::kick);
             g.fillRoundedRectangle (cell, 2.f);
         }
-        else if (snare)
+        else if (snare) // distinct from kick and from the octave outline: short, light, filled
         {
             g.setColour (Theme::dim);
-            g.drawRoundedRectangle (cell.reduced (0.5f), 2.f, 1.5f);
+            g.fillRoundedRectangle (cell.withSizeKeepingCentre (cell.getWidth(), 4.f), 2.f);
         }
     }
 
