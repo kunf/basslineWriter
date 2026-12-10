@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bassline Writer: look mockups</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Archivo+Narrow:wght@500;600;700&family=Archivo:wght@400;500;600&family=Permanent+Marker&family=Inter:wght@400;500;600;700&display=block" rel="stylesheet">
+<style>
+/* Mockup of the redesigned plugin window (1060x640). Layout is shared by all
+   three looks; each theme only changes type, palette, density and one signature move. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1060px; height: 640px; overflow: hidden; }
+body { font-family: var(--ui); background: var(--ground); color: var(--text); font-size: 12px; -webkit-font-smoothing: antialiased; }
+
+.app { display: grid; grid-template-rows: 52px 46px 1fr 196px; height: 640px; }
+
+/* ---------- header rail ---------- */
+.rail { display: flex; align-items: center; gap: 10px; padding: 0 14px; background: var(--rail); color: var(--railText); }
+.mark { font-family: var(--display); font-weight: 700; font-size: 17px; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; margin-right: 6px; }
+.field { display: flex; flex-direction: column; gap: 2px; }
+.field label { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; opacity: .75; }
+.select { height: 26px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 9px; border-radius: var(--r); background: var(--railField); color: var(--railFieldText); font-size: 12.5px; font-weight: 500; white-space: nowrap; border: 1px solid var(--railFieldLine); }
+.select::after { content: ""; width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid currentColor; opacity: .7; }
+.spacer { flex: 1; }
+.status { display: flex; align-items: center; gap: 7px; height: 26px; padding: 0 10px; border-radius: var(--r); background: var(--statusBg); color: var(--statusText); font-size: 11.5px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--live); }
+
+/* ---------- action row ---------- */
+.actions { display: flex; align-items: center; gap: 8px; padding: 0 14px; border-bottom: 1px solid var(--line); background: var(--panel2); }
+.btn { height: 30px; display: inline-flex; align-items: center; gap: 7px; padding: 0 12px; border-radius: var(--r); background: var(--btn); color: var(--text); border: 1px solid var(--line); font-weight: 600; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+.btn.primary { background: var(--accent); color: var(--onAccent); border-color: transparent; padding: 0 20px; font-size: 13px; }
+.btn .amt { font-variant-numeric: tabular-nums; font-weight: 500; opacity: .7; text-transform: none; letter-spacing: 0; }
+.mini { width: 46px; height: 4px; border-radius: 2px; background: var(--line); position: relative; }
+.mini::after { content: ""; position: absolute; left: 0; top: 0; height: 4px; width: 30%; border-radius: 2px; background: var(--accent); }
+.icon { width: 30px; padding: 0; justify-content: center; }
+.icon svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.icon.off { opacity: .4; }
+.sep { width: 1px; height: 22px; background: var(--line); margin: 0 4px; }
+.toggle { height: 30px; display: inline-flex; align-items: center; gap: 7px; padding: 0 11px; border-radius: var(--r); background: transparent; border: 1px solid var(--line); color: var(--dim); font-weight: 600; font-size: 11.5px; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+.toggle .led { width: 7px; height: 7px; border-radius: 50%; background: var(--ledOff); }
+.toggle.on { color: var(--text); border-color: var(--accentLine); }
+.toggle.on .led { background: var(--accent); }
+
+/* ---------- piano roll ---------- */
+.rollwrap { padding: 10px 14px 8px; display: flex; flex-direction: column; min-height: 0; }
+.rollhead { display: flex; align-items: center; gap: 10px; height: 28px; }
+.title { font-family: var(--display); font-size: 14px; font-weight: 600; letter-spacing: .02em; }
+.title small { font-family: var(--ui); font-weight: 500; font-size: 11.5px; color: var(--dim); margin-left: 6px; letter-spacing: 0; }
+.slots { display: flex; gap: 4px; align-items: center; }
+.slots span.lbl { font-size: 11px; font-weight: 600; letter-spacing: .08em; color: var(--dim); margin-right: 4px; text-transform: uppercase; }
+.slot { width: 22px; height: 22px; border-radius: var(--r); border: 1px dashed var(--line); color: var(--dim); display: grid; place-items: center; font-size: 11px; font-weight: 600; }
+.slot.full { border: 1px solid transparent; background: var(--slotFull); color: var(--text); }
+.slot.cur { box-shadow: 0 0 0 2px var(--accent); }
+.drag { height: 26px; display: inline-flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: var(--r); border: 1px solid var(--accentLine); color: var(--accent); font-weight: 700; font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; cursor: grab; }
+.drag svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+.roll { position: relative; flex: 1; margin-top: 6px; border-radius: var(--r); background: var(--panel); border: 1px solid var(--line); overflow: hidden; }
+.roll svg { position: absolute; inset: 0; }
+.hint { display: flex; align-items: center; gap: 14px; height: 20px; margin-top: 5px; color: var(--dim); font-size: 11px; }
+.hint b { color: var(--text); font-weight: 600; }
+.legend { margin-left: auto; display: flex; gap: 12px; align-items: center; }
+.sw { display: inline-block; width: 14px; height: 7px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+
+/* ---------- bottom panels ---------- */
+.panels { display: grid; grid-template-columns: 372px 214px 1fr; gap: 10px; padding: 0 14px 12px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: calc(var(--r) + 2px); padding: 9px 12px 8px; display: flex; flex-direction: column; }
+.ph { display: flex; align-items: baseline; gap: 8px; height: 22px; }
+.ph h3 { font-family: var(--display); font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--groupTitle); }
+.ph em { font-style: normal; font-size: 11px; color: var(--dim); }
+.ph .select { margin-left: auto; height: 24px; background: var(--btn); color: var(--text); border-color: var(--line); font-size: 12px; }
+.knobs { display: flex; align-items: center; justify-content: space-between; flex: 1; padding-top: 6px; }
+.knob { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.knob .k { position: relative; }
+.knob .name { font-size: 11px; font-weight: 600; letter-spacing: .07em; color: var(--dim); text-transform: uppercase; }
+.knob .val { font-size: 11.5px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--text); }
+.knob.big .name { color: var(--text); }
+.stepper { display: flex; align-items: center; height: 30px; border: 1px solid var(--line); border-radius: var(--r); margin-bottom: 18px; }
+.stepper span { width: 24px; text-align: center; color: var(--dim); font-size: 15px; }
+.stepper b { width: 30px; text-align: center; font-variant-numeric: tabular-nums; font-size: 13px; border-left: 1px solid var(--line); border-right: 1px solid var(--line); line-height: 28px; }
+.mini-toggle { margin-left: 6px; }
+.toggle.sm { height: 24px; padding: 0 9px; font-size: 11px; }
+
+/* ================= THEMES ================= */
+
+/* 1. LIGHT RIG: a club's lighting rig. Deep indigo room, flat gel washes, LED step cells. */
+body.rig {
+  --ui: "Barlow", sans-serif; --display: "Barlow Condensed", sans-serif; --r: 3px;
+  --ground: #120f26; --panel: #1a1636; --panel2: #161230; --line: #2d2856; --btn: #221d44;
+  --text: #f1eefc; --dim: #a49fc6;
+  --rail: #ffad33; --railText: #1d1206; --railField: rgba(29,18,6,.12); --railFieldText: #1d1206; --railFieldLine: rgba(29,18,6,.25);
+  --statusBg: #1d1206; --statusText: #ffd28a; --live: #ff3d7f;
+  --accent: #ffad33; --onAccent: #1d1206; --accentLine: rgba(255,173,51,.6); --ledOff: #3a3466;
+  --slotFull: #3a2f6e; --groupTitle: #ffad33;
+  --note: #ffad33; --noteAcc: #ffe2b3; --slide: #ff3d7f; --root: rgba(255,173,51,.08); --laneA: #1a1636; --laneB: #1c1839;
+  --grid: #2a2551; --gridBeat: #3a3470; --gridBar: #5b5498; --play: #ff3d7f;
+}
+/* 2. WHITE LABEL: DJ promo record. Warm black card, stamp-red ink rail, marker label disc. */
+body.label {
+  --ui: "Archivo", sans-serif; --display: "Archivo Narrow", sans-serif; --r: 2px;
+  --ground: #1a1917; --panel: #22211e; --panel2: #1e1d1b; --line: #3a3833; --btn: #2a2925;
+  --text: #f3f1ec; --dim: #a8a49a;
+  --rail: #d8392b; --railText: #160f0d; --railField: #160f0d; --railFieldText: #f3f1ec; --railFieldLine: #160f0d;
+  --statusBg: #160f0d; --statusText: #f3f1ec; --live: #4fd17a;
+  --accent: #d8392b; --onAccent: #fff6f2; --accentLine: rgba(216,57,43,.7); --ledOff: #4a4740;
+  --slotFull: #4a4740; --groupTitle: #f3f1ec;
+  --note: #f3f1ec; --noteAcc: #d8392b; --slide: #e58a2e; --root: rgba(216,57,43,.10); --laneA: #22211e; --laneB: #252420;
+  --grid: #302e2a; --gridBeat: #403d37; --gridBar: #6a665c; --play: #d8392b;
+}
+/* 3. THE USUAL: the category-standard synth plugin, executed straight. */
+body.usual {
+  --ui: "Inter", sans-serif; --display: "Inter", sans-serif; --r: 6px;
+  --ground: #15161a; --panel: #1d1f24; --panel2: #191a1f; --line: #2c2f36; --btn: #262930;
+  --text: #eceef2; --dim: #9198a5;
+  --rail: #15161a; --railText: #eceef2; --railField: #262930; --railFieldText: #eceef2; --railFieldLine: #2c2f36;
+  --statusBg: #262930; --statusText: #eceef2; --live: #46d38a;
+  --accent: #4d9fff; --onAccent: #ffffff; --accentLine: rgba(77,159,255,.6); --ledOff: #3a3e47;
+  --slotFull: #323743; --groupTitle: #9198a5;
+  --note: #4d9fff; --noteAcc: #b8d8ff; --slide: #f0b23e; --root: rgba(77,159,255,.07); --laneA: #1d1f24; --laneB: #1f2127;
+  --grid: #262930; --gridBeat: #31353d; --gridBar: #4a505c; --play: #ffffff;
+}
+body.usual .rail { border-bottom: 1px solid var(--line); }
+body.usual .knob .name, body.usual .ph h3 { text-transform: none; letter-spacing: 0; }
+
+/* signature: white-label disc (drag handle) */
+.disc { display: none; }
+body.label .drag { display: none; }
+body.label .disc { display: flex; align-items: center; gap: 10px; cursor: grab; }
+.disc .rec { width: 34px; height: 34px; border-radius: 50%; background: #d8392b; position: relative; display: grid; place-items: center; margin: 0 2px 0 6px; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+.disc .rec::before { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 5px solid #0e0d0c; z-index: -1; }
+.disc .rec::after { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #1a1917; position: absolute; }
+.disc .rec i { font-family: "Permanent Marker", cursive; font-style: normal; font-size: 11px; color: #160f0d; position: absolute; top: 7px; }
+.disc .rec u { font-family: "Permanent Marker", cursive; text-decoration: none; font-size: 8.5px; color: #160f0d; position: absolute; bottom: 3px; }
+.disc .txt { font-weight: 700; font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: var(--text); line-height: 1.25; }
+.disc .txt span { display: block; font-weight: 500; color: var(--dim); letter-spacing: 0; text-transform: none; }
+body.label .mark { font-family: "Archivo Narrow"; letter-spacing: .12em; border: 2px solid #160f0d; padding: 2px 8px; }
+</style>
+</head>
+<body class="rig">
+<div class="app">
+  <header class="rail">
+    <div class="mark" data-mark>Bassline Writer</div>
+    <div class="field"><label>Style</label><div class="select" style="width:212px">Tech House – Rolling 3-Note</div></div>
+    <div class="field"><label>Key</label><div class="select" style="width:54px">A</div></div>
+    <div class="field"><label>Scale</label><div class="select" style="width:128px">Minor (Aeolian)</div></div>
+    <div class="field"><label>Length</label><div class="select" style="width:74px">2 bars</div></div>
+    <div class="field"><label>Chord roots</label><div class="select" style="width:108px">One chord (i)</div></div>
+    <div class="spacer"></div>
+    <div class="status"><span class="dot"></span>Synced · 126 BPM</div>
+  </header>
+
+  <div class="actions">
+    <div class="btn primary">Generate</div>
+    <div class="btn">Mutate <div class="mini"></div><span class="amt">30%</span></div>
+    <div class="btn icon" title="Undo"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></div>
+    <div class="btn icon off" title="Redo"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></div>
+    <div class="sep"></div>
+    <div class="toggle"><span class="led"></span>Lock rhythm</div>
+    <div class="toggle"><span class="led"></span>Lock notes</div>
+    <div class="toggle on"><span class="led"></span>Avoid kick</div>
+  </div>
+
+  <section class="rollwrap">
+    <div class="rollhead">
+      <div class="title">A minor <small>22 notes · seed 82590</small></div>
+      <div class="toggle sm"><span class="led"></span>Preview</div>
+      <div class="toggle sm"><span class="led"></span>Key follow</div>
+      <div class="spacer"></div>
+      <div class="slots"><span class="lbl">Slots</span>
+        <div class="slot full">1</div><div class="slot full cur">2</div><div class="slot full">3</div><div class="slot">4</div><div class="slot">5</div><div class="slot">6</div><div class="slot">7</div><div class="slot">8</div>
+      </div>
+      <div class="sep"></div>
+      <div class="drag"><svg viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/><path d="M9 15l3 3 3-3M12 11v7"/></svg>Drag to clip</div>
+      <div class="disc"><div class="rec"><i>Am</i><u>126</u></div><div class="txt">Drag to clip<span>BW Rolling Am 126.mid</span></div></div>
+    </div>
+    <div class="roll" id="roll"></div>
+    <div class="hint">
+      <span><b>Click</b> add</span><span><b>Drag</b> move</span><span><b>Right-click</b> slide · octave · accent · delete</span>
+      <span class="legend"><span><i class="sw" style="background:var(--note)"></i>note</span><span><i class="sw" style="background:var(--noteAcc)"></i>accent</span><span><i class="sw" style="background:var(--slide);height:3px"></i>slide</span><span><i class="sw" style="background:transparent;border:1.5px solid var(--text)"></i>octave jump</span></span>
+    </div>
+  </section>
+
+  <section class="panels">
+    <div class="panel">
+      <div class="ph"><h3>Pattern</h3><em>moving these re-rolls the bassline</em></div>
+      <div class="knobs" id="kPattern"></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><h3>Groove</h3><em>live</em></div>
+      <div class="knobs" id="kGroove"></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><h3>Sound</h3><div class="select" style="width:150px">Rubber (tech house)</div><div class="toggle sm on mini-toggle"><span class="led"></span>On</div></div>
+      <div class="knobs" id="kSound"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+const theme = new URLSearchParams(location.search).get("theme") || "rig";
+document.body.className = theme;
+const css = n => getComputedStyle(document.body).getPropertyValue(n).trim();
+
+// ---- knobs ----
+function knob(name, val, frac, big) {
+  const s = big ? 52 : 40, r = s / 2 - 4, c = s / 2, a0 = -135, a1 = 135, a = a0 + (a1 - a0) * frac;
+  const pt = deg => { const t = (deg - 90) * Math.PI / 180; return [c + r * Math.cos(t), c + r * Math.sin(t)]; };
+  const arc = (from, to) => { const [x0, y0] = pt(from), [x1, y1] = pt(to); return `M${x0} ${y0} A${r} ${r} 0 ${to - from > 180 ? 1 : 0} 1 ${x1} ${y1}`; };
+  const [tx, ty] = pt(a); const ix = c + (tx - c) * .45, iy = c + (ty - c) * .45;
+  return `<div class="knob ${big ? "big" : ""}"><div class="name">${name}</div><svg class="k" width="${s}" height="${s}">
+    <path d="${arc(a0, a1)}" stroke="${css("--line")}" stroke-width="${big ? 4 : 3}" fill="none" stroke-linecap="round"/>
+    <path d="${arc(a0, a)}" stroke="${css("--accent")}" stroke-width="${big ? 4 : 3}" fill="none" stroke-linecap="round"/>
+    <circle cx="${c}" cy="${c}" r="${r - 6}" fill="${css("--btn")}"/>
+    <line x1="${ix}" y1="${iy}" x2="${c + (tx - c) * .78}" y2="${c + (ty - c) * .78}" stroke="${css("--text")}" stroke-width="2" stroke-linecap="round"/>
+  </svg><div class="val">${val}</div></div>`;
+}
+document.getElementById("kPattern").innerHTML =
+  knob("Density", "60%", .6, true) + knob("Complexity", "40%", .4, true) + knob("Octaves", "30%", .3) + knob("Slides", "50%", .5) + knob("Humanize", "20%", .2);
+document.getElementById("kGroove").innerHTML =
+  knob("Swing", "55.0%", .2) + knob("Gate", "85%", .83) +
+  `<div class="knob"><div class="name">Octave</div><div class="stepper"><span>−</span><b>0</b><span>+</span></div></div>`;
+document.getElementById("kSound").innerHTML =
+  knob("Tone", "50%", .5) + knob("Reso", "30%", .3) + knob("Drive", "25%", .25) + knob("Glide", "80 ms", .19) + knob("Decay", "50%", .5) + knob("Level", "−6.0 dB", .71);
+
+// ---- piano roll: real generator output (Tech House Rolling 3-Note, A minor, seed 4) ----
+const names = { "-2": "F1", "-1": "G1", 0: "A1", 1: "B1", 2: "C2", 3: "D2", 4: "E2", 5: "F2", 6: "G2", 7: "A2", 8: "B2", 9: "C3" };
+const bar = [[1,0],[2,7,"acc"],[3,4],[5,0],[6,7],[7,0],[9,0],[11,0],[13,4],[14,7,"slide"],[15,6]];
+const bar2 = [[1,0],[2,7,"acc"],[3,4],[5,0,"acc"],[6,7],[7,4],[9,0],[11,0],[13,4],[14,7,"oct"],[15,6]];
+const notes = bar.map(n => n).concat(bar2.map(([s, d, f]) => [s + 16, d, f]));
+const el = document.getElementById("roll");
+const W = el.clientWidth, H = el.clientHeight, gutter = 38, topY = 22, steps = 32, lo = -2, hi = 9;
+const gw = W - gutter, laneH = (H - topY) / (hi - lo + 1), sx = s => gutter + gw * s / steps, ly = d => topY + (hi - d) * laneH;
+let s = `<svg width="${W}" height="${H}" font-family="${css("--ui")}">`;
+for (let d = lo; d <= hi; d++) {
+  const root = ((d % 7) + 7) % 7 === 0;
+  s += `<rect x="${gutter}" y="${ly(d)}" width="${gw}" height="${laneH}" fill="${root ? css("--root") : (d % 2 ? css("--laneA") : css("--laneB"))}"/>`;
+  s += `<text x="${gutter - 6}" y="${ly(d) + laneH / 2 + 4}" text-anchor="end" font-size="11" font-weight="${root ? 700 : 500}" fill="${root ? css("--accent") : css("--dim")}">${names[d]}</text>`;
+}
+for (let i = 0; i <= steps; i++) {
+  const x = sx(i), c = i % 16 === 0 ? css("--gridBar") : i % 4 === 0 ? css("--gridBeat") : css("--grid");
+  s += `<line x1="${x}" y1="${topY}" x2="${x}" y2="${H}" stroke="${c}" stroke-width="1"/>`;
+}
+// kick lane
+const kickLabel = `<text x="${gutter - 6}" y="15" text-anchor="end" font-size="11" font-weight="700" letter-spacing=".08em" fill="${css("--dim")}">KICK</text>`;
+s += kickLabel;
+const cw = gw / steps;
+for (let i = 0; i < steps; i++) {
+  const x = sx(i), kick = i % 4 === 0, playing = i === 21, bass = notes.some(n => n[0] === i);
+  if (theme === "rig") {
+    // signature: LED step cells, kicks as dim fixtures, current step lit, bass steps glowing gel
+    let fill = css("--ledOff");
+    if (bass) fill = "#b8792a";
+    if (kick) fill = "#5c5496";
+    if (playing) fill = "#ff3d7f";
+    s += `<rect x="${x + 2}" y="5" width="${cw - 4}" height="12" rx="2" fill="${fill}"/>`;
+    if (kick) s += `<rect x="${x + cw / 2 - 2}" y="9" width="4" height="4" rx="1" fill="#120f26"/>`;
+  } else if (kick) {
+    s += `<rect x="${x + 2}" y="6" width="${cw - 4}" height="10" rx="2" fill="${css("--gridBar")}"/>`;
+  }
+}
+// notes
+notes.forEach(([st, d, f], i) => {
+  const next = notes[i + 1];
+  const x = sx(st) + 1, w = f === "slide" ? sx(next[0]) - sx(st) + 4 : cw * .78, y = ly(d) + 2;
+  const col = f === "acc" ? css("--noteAcc") : css("--note");
+  s += `<rect x="${x}" y="${y}" width="${w}" height="${laneH - 4}" rx="2" fill="${col}"/>`;
+  if (f === "oct") s += `<rect x="${x - 1}" y="${y - 1}" width="${w + 2}" height="${laneH - 2}" rx="3" fill="none" stroke="${css("--text")}" stroke-width="1.5"/>`;
+  if (f === "slide") s += `<line x1="${x + w - 6}" y1="${y + laneH / 2 - 2}" x2="${sx(next[0]) + 2}" y2="${ly(next[1]) + laneH / 2}" stroke="${css("--slide")}" stroke-width="2.5"/>`;
+});
+const px = sx(21.4);
+s += `<line x1="${px}" y1="${topY}" x2="${px}" y2="${H}" stroke="${css("--play")}" stroke-width="1.5"/>`;
+el.innerHTML = s + "</svg>";
+</script>
+</body>
+</html>
