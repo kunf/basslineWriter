@@ -1,0 +1,105 @@
+# Bassline Writer
+
+A VST3 / AU instrument that writes **tech house** and **trap** basslines (plus drill, phonk, acid and bassline house) in any key and scale. You can shuffle and mutate them into new variations, hear them through a built-in bass synth, and drag them into Ableton Live 12 as MIDI clips.
+
+![UI](docs/screenshot.png)
+
+## Using it in Ableton Live 12
+
+Ableton does **not** load third-party VST3/AU *MIDI effects*, so Bassline Writer is built as an **instrument** that also outputs MIDI. That gives you three ways to work:
+
+1. **Built-in sound.** Drop it on a MIDI track and press play. It follows Live's tempo and loop, and the internal synth (Sub, 808, Reese, Acid, Pluck, Rubber) plays the bassline.
+2. **Drag to clip.** Grab the dashed **DRAG MIDI TO CLIP** box and drop it on a Session clip slot or into the Arrangement. The clip is named after the style, key, scale, BPM and seed. **SAVE .MID** writes the same file to disk.
+3. **Drive your own synth (Serum, Operator, Analog…).**
+   - Create a second MIDI track.
+   - Set its *MIDI From* to the Bassline Writer track and choose *Bassline Writer* in the second dropdown.
+   - Set Monitor to *In*.
+   - Turn off **INTERNAL SOUND** if you only want the MIDI.
+   - On macOS use the **VST3** version for this route, because Live doesn't pass AU MIDI output.
+
+**KEY FOLLOW:** play a note into the Bassline Writer track (from a clip or a keyboard) and the bassline transposes to that root. Use this to sequence chord changes.
+**PREVIEW:** loops the pattern while Live's transport is stopped.
+
+## Controls
+
+| Area | Control | What it does |
+|---|---|---|
+| Header | Style | 11 styles: Tech House (Offbeat Pump, Rolling 3-Note, Groovy Syncopated, Minimal One-Note, Bouncy Fisher/Lake), Bassline House/Garage, Acid 303, Trap 808 Classic, Trap 808 Bounce, UK/NY Drill, Phonk/Memphis. Changing style also applies its swing, scale and sound. |
+| | Key / Scale | 12 keys × 10 scales (minor, dorian, phrygian, harmonic minor, minor/major pentatonic, phrygian dominant, blues…). Notes are stored as scale degrees, so changing key or scale keeps the melody's shape. |
+| | Length | 1, 2, 4 or 8 bars. Phrases are built as call → answer → call → fill. |
+| | Chord Roots | Moves the bass root bar by bar (i–VI–VII–i, i–iv–i–v, …). |
+| Actions | GENERATE | New seed. Respects the locks. |
+| | MUTATE | A small, musical variation (re-pitch, octave, shift, add/remove, slide). The MUTATION knob sets how big. |
+| | UNDO / REDO | 100 steps of history. |
+| | LOCK RHYTHM / LOCK NOTES | Keep the groove and re-roll the notes, or keep the note sequence and re-roll the groove. |
+| | AVOID KICK | Keeps house basslines off the 4/4 kick (sidechain-friendly). |
+| | SLOTS 1–8 | Click an empty slot to store, click again to recall. Shift-click or right-click overwrites. Saved with the project. |
+| Pattern | Density, Complexity, Octaves, Slides, Humanize | Generation settings. Moving one re-rolls from the same seed, so changes stay related. |
+| Groove (live) | Swing, Gate, Octave | Applied in real time without changing the pattern. |
+| Sound | Tone, Reso, Drive, Glide, Decay, Level | Settings for the built-in mono bass synth. Overlapping notes glide, as 808 and 303 slides do. |
+
+**Piano roll:** the rows are locked to the scale.
+- Click an empty cell to add a note.
+- Drag a note to move it.
+- Double-click a note to delete it.
+- Right-click to toggle a slide.
+- Shift-click to toggle an octave jump.
+- Alt-click to toggle an accent.
+
+The dots along the top mark where a 4/4 kick lands.
+
+## Building
+
+Requires CMake ≥ 3.22 and a C++17 compiler. JUCE 8 is downloaded automatically, or you can pass `-DJUCE_DIR=/path/to/JUCE`.
+
+```bash
+cmake -B build -DCMAKE_BUILD_TYPE=Release
+```
+
+```bash
+cmake --build build --config Release
+```
+
+Plugins land in `build/BasslineWriter_artefacts/Release/` (VST3, AU on macOS, Standalone). Copy the `.vst3` to:
+
+- **macOS:** `~/Library/Audio/Plug-Ins/VST3/` (and the `.component` to `~/Library/Audio/Plug-Ins/Components/`)
+- **Windows:** `C:\Program Files\Common Files\VST3\`
+
+Then rescan plug-ins in Live (Settings → Plug-Ins).
+
+**Prebuilt binaries:** every push runs GitHub Actions (`.github/workflows/build.yml`), which builds a universal macOS bundle (VST3 + AU + app) and a Windows VST3. Download them from the run's *Artifacts*. The macOS build is ad-hoc signed but not notarized. If macOS blocks it, run `xattr -dr com.apple.quarantine "<path to plugin>"`.
+
+### Tests
+
+```bash
+cmake -B build-core -DBW_BUILD_PLUGIN=OFF
+```
+
+```bash
+cmake --build build-core
+```
+
+```bash
+ctest --test-dir build-core
+```
+
+```bash
+./build-core/bassgen --list
+```
+
+```bash
+./build-core/bassgen --style 9 --key 5 --bars 4 --seed 7 --out drill.mid
+```
+
+On Linux, `bw_plugin_harness` (built with the plugin) drives the real plugin headlessly. It checks the MIDI out, the audio, the locks, undo, slots, state recall and .mid export, and renders the UI to PNG.
+
+## Code layout
+
+```
+Source/core/     pure C++ generator (no JUCE): styles, theory, generator, MIDI writer
+Source/          JUCE processor (host sync, MIDI out, state), BassSynth, editor
+Source/ui/       piano roll + look and feel
+Tests/           unit tests, CLI generator, plugin harness
+```
+
+Style templates are plain data in `Source/core/Styles.cpp`. Each bar is a 16-step string (`x` hit, `X` accent, `o` optional, `-` hold) with pitch hints (`R`, `O` octave, `5`, `7`…) and slide marks (`~`), so adding a new genre doesn't require touching the algorithm.
