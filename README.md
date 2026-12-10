@@ -48,6 +48,53 @@ Ableton does **not** load third-party VST3/AU *MIDI effects*, so Bassline Writer
 
 The dots along the top mark where a 4/4 kick lands.
 
+## Roadmap: future features
+
+These come from a survey of about 17 similar tools: Scaler 3, Mixed In Key Captain Deep, Bassliner, Reason Bassline Generator, Unison Bass Dragon, Orb Bass, Xfer Cthulhu, Audiomodern Riffer and Playbeat, UJAM Virtual Bassist, Live 12 MIDI Tools, and Max for Live acid generators. They also draw on user complaints from KVR forums and reviews. Items are grouped by priority. The *Seen in* column names a tool that already has the feature; **gap** means no surveyed tool does it well.
+
+### Priority 1: next up
+
+| | Feature | Seen in | Notes |
+|---|---|---|---|
+| [ ] | **Per-step probability** | 303 M4L devices (partly) | Each note gets a 0–100% chance to play on every loop, so the bassline keeps moving while it plays. Shown as a lane under the piano roll. |
+| [ ] | **Ratchets / note repeats** | **gap** | Split a step into 2, 3 or 4 hits (16th triplets / 32nds). Gives trap 808 rolls and tech house stutters. The generator already makes trap rolls; this exposes them per step. |
+| [ ] | **808 slides that survive MIDI export** | **gap** (FL Studio's slide notes only) | Optionally write glides as pitch-bend curves with a configurable bend range, so slides play on any synth, not only mono synths with legato glide. Users ask for this a lot. |
+| [ ] | **Follow chords from incoming MIDI** | Scaler, Bass Dragon, Bassliner, Captain Deep | Detect chord roots and key from a chord clip routed into the plugin, then build the bassline on those roots instead of the Chord Roots menu. |
+| [ ] | **Kick-aware generation from your real kick** | **gap** | Feed the kick pattern in as MIDI (or pick a kick template). House styles keep off it; trap and drill 808s lock to it. This goes beyond the current fixed 4/4 AVOID KICK. |
+
+### Priority 2: workflow & variation
+
+| | Feature | Seen in | Notes |
+|---|---|---|---|
+| [ ] | **Infinite / evolve mode** | Playbeat | Automatically mutate or regenerate every N loops while playing. Lock rhythm or notes to keep the groove. |
+| [ ] | **Song-section variants** | Captain Plugins, Scaler arrange | Generate related Intro / Groove / Build / Drop / Break versions of one bassline and drag them out together. |
+| [ ] | **Fill / turnaround button** | Reason Bassline Gen (fills) | Regenerate only the last bar (or last beat) as a fill. |
+| [ ] | **Lock zones** | Bassliner | Lock a range of bars or steps and regenerate only the rest. |
+| [ ] | **Odd-length / polymetric patterns** | 303 devices, Live Euclidean | 12, 13 or 15-step acid loops played over a 4/4 kick, plus Euclidean rhythm mode. |
+| [ ] | **Velocity / accent lane** | Cthulhu, Live Velocity Shaper | Draw velocities and accents under the piano roll; velocity-shape presets. |
+| [ ] | **Groove templates** | Ableton groove pool | Beyond swing: MPC 16 swing, shuffle feels, and push/pull timing per step. |
+| [ ] | **Like / dislike learning** | Bassliner | Thumbs up/down nudges the style's pitch and rhythm weights over time. Runs offline. |
+| [ ] | **Favorites browser** | rare | Name, tag and audition saved patterns across projects (an extension of the 8 slots). |
+| [ ] | **Slot switching via MIDI** | Captain Plugins | Trigger slots 1–8 from MIDI notes for live performance and arrangement. |
+
+### Priority 3: styles & sound
+
+| | Feature | Seen in | Notes |
+|---|---|---|---|
+| [ ] | **More genres** | Bass Dragon (30 genres), Playbeat | Afro house, melodic techno, UK garage 2-step, jersey club, rage / plugg 808, Brazilian funk, rolling techno. |
+| [ ] | **Style blending** | Playbeat | Mix two styles' rhythms and pitch weights (e.g. 70% tech house / 30% garage). |
+| [ ] | **Layered output** | bassline house practice | Separate sub and top layers (octave split) on two MIDI channels or a second drag lane. |
+| [ ] | **Synth upgrades** | Bass Dragon, UJAM | More presets, a sample-based 808 import, built-in sidechain ducking, and a wobble LFO (1/8, 1/16) for bassline house. |
+| [ ] | **Ableton Live 12 MIDI Tool (Max for Live)** | Live 12 Generators, Generators by Iftah | Port the generator core to a Max `v8` MIDI Generator so it runs in Live's clip *Generate* panel and uses the clip's scale and seed. Suite / M4L users only. |
+| [ ] | **Audio key detection** | Scaler | Detect key from an audio track or loop. |
+
+### Housekeeping
+- [ ] Test in Ableton Live 12 on macOS and Windows: drag-to-clip, the MIDI From route, and key follow.
+- [ ] Notarized macOS installer and a Windows installer.
+- [ ] Factory preset bank per style.
+- [ ] Resizable / scalable UI.
+- [ ] CLAP format.
+
 ## Building
 
 Requires CMake ≥ 3.22 and a C++17 compiler. JUCE 8 is downloaded automatically, or you can pass `-DJUCE_DIR=/path/to/JUCE`.
