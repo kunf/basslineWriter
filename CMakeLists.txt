@@ -66,6 +66,13 @@ if(BW_BUILD_PLUGIN)
         AU_MAIN_TYPE kAudioUnitType_MusicDevice
         COPY_PLUGIN_AFTER_BUILD FALSE)
 
+    juce_add_binary_data(BasslineWriterData SOURCES
+        Resources/fonts/Inter-Regular.otf
+        Resources/fonts/Inter-Medium.otf
+        Resources/fonts/Inter-SemiBold.otf
+        Resources/fonts/Inter-Bold.otf)
+    set_target_properties(BasslineWriterData PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
     target_sources(BasslineWriter PRIVATE
         Source/PluginProcessor.cpp
         Source/PluginEditor.cpp
@@ -82,6 +89,7 @@ if(BW_BUILD_PLUGIN)
     target_link_libraries(BasslineWriter
         PRIVATE
             bassline_core
+            BasslineWriterData
             juce::juce_audio_utils
         PUBLIC
             juce::juce_recommended_config_flags
@@ -93,5 +101,4 @@ endif()
 if(BW_BUILD_PLUGIN AND BW_BUILD_TESTS AND NOT APPLE AND NOT WIN32)
     add_executable(bw_plugin_harness Tests/PluginHarness.cpp)
     target_link_libraries(bw_plugin_harness PRIVATE BasslineWriter juce::juce_audio_formats)
-    target_compile_definitions(bw_plugin_harness PRIVATE JUCE_STANDALONE_APPLICATION=0)
 endif()

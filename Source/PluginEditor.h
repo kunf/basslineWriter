@@ -6,25 +6,12 @@
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
-/** Drag this onto an Ableton clip slot / the arrangement to drop the bassline as a MIDI clip. */
-class DragMidiButton : public juce::Component, public juce::SettableTooltipClient
-{
-public:
-    explicit DragMidiButton (BasslineProcessor& p) : proc (p)
-    {
-        setTooltip ("Drag onto a clip slot or the arrangement to drop the bassline as a MIDI clip");
-        setMouseCursor (juce::MouseCursor::DraggingHandCursor);
-    }
-    void paint (juce::Graphics&) override;
-    void mouseDrag (const juce::MouseEvent&) override;
-    void mouseUp (const juce::MouseEvent&) override { dragStarted = false; }
+class MainView;
 
-private:
-    BasslineProcessor& proc;
-    bool dragStarted = false;
-};
-
-class BasslineEditor : public juce::AudioProcessorEditor, private juce::Timer
+/** The plugin window. All controls live in MainView, laid out at the 1060x640
+    design size; the editor scales it (75-150 %, fixed aspect) so the UI stays
+    readable on laptops and 4K screens alike. */
+class BasslineEditor : public juce::AudioProcessorEditor
 {
 public:
     explicit BasslineEditor (BasslineProcessor&);
@@ -34,52 +21,10 @@ public:
     void resized() override;
 
 private:
-    using APVTS = juce::AudioProcessorValueTreeState;
-
-    struct Knob
-    {
-        juce::Slider slider;
-        juce::Label label;
-        std::unique_ptr<APVTS::SliderAttachment> attachment;
-    };
-    struct Combo
-    {
-        juce::ComboBox box;
-        juce::Label label;
-        std::unique_ptr<APVTS::ComboBoxAttachment> attachment;
-    };
-    struct Toggle
-    {
-        juce::TextButton button;
-        std::unique_ptr<APVTS::ButtonAttachment> attachment;
-    };
-
-    void timerCallback() override;
-    void setupKnob (Knob&, const char* paramId, const juce::String& name, const juce::String& tip);
-    void setupCombo (Combo&, const char* paramId, const juce::String& name, const juce::StringArray& items);
-    void setupToggle (Toggle&, const char* paramId, const juce::String& name, const juce::String& tip);
-    void updateSlotButtons();
-    void saveMidiFile();
-
     BasslineProcessor& proc;
     BasslineLookAndFeel lnf;
-    juce::TooltipWindow tooltips { this, 600 };
-
-    Combo style, key, scale, bars, progression, sound;
-    Knob density, complexity, octaveJumps, slides, humanize, mutation;
-    Knob swing, gate, octave;
-    Knob tone, resonance, drive, glide, decay, level;
-    Toggle lockRhythm, lockPitch, avoidKick, keyFollow, preview, synthOn;
-
-    juce::TextButton generateBtn { "GENERATE" }, mutateBtn { "MUTATE" }, undoBtn { "UNDO" }, redoBtn { "REDO" },
-        saveBtn { "SAVE .MID" };
-    std::array<juce::TextButton, 8> slotBtns;
-    DragMidiButton dragBtn;
-    juce::Label infoLabel, slotsLabel;
-    PianoRoll roll;
-
-    std::unique_ptr<juce::FileChooser> chooser;
-    int lastVersion = -1;
+    std::unique_ptr<MainView> view;
+    std::unique_ptr<juce::TooltipWindow> tooltips;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (BasslineEditor)
 };

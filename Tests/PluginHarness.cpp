@@ -145,6 +145,42 @@ int main (int argc, char** argv)
     proc->generateNew();
     EXPECT (proc->recallSlot (2) && proc->getPattern() == slotPat, "slot store / recall");
 
+    // hand edits are protected from settings re-rolls
+    {
+        auto edited = proc->getPattern();
+        edited.notes.front().degree += 2;
+        proc->setPatternFromEdit (edited);
+        setParam (*proc, "density", 0.95f);
+        pump (600);
+        EXPECT (proc->getPattern() == edited, "knob change does not overwrite hand edits");
+        EXPECT (proc->hasStaleSettings(), "knob change after edits marks settings stale (APPLY)");
+        proc->applySettings();
+        EXPECT (! (proc->getPattern() == edited) && ! proc->hasStaleSettings(), "APPLY re-rolls and clears stale state");
+        proc->runNoticeAction();
+        EXPECT (proc->getPattern() == edited, "notice Undo restores the edited bassline");
+    }
+
+    // slot overwrite is undoable
+    {
+        proc->storeSlot (5);
+        const auto first = proc->getPattern();
+        proc->generateNew();
+        proc->storeSlot (5); // overwrite
+        proc->runNoticeAction();
+        proc->recallSlot (5);
+        EXPECT (proc->getPattern() == first, "slot overwrite can be undone");
+        EXPECT (proc->getActiveSlot() == 5, "recalled slot is marked active");
+    }
+
+    // seeds reproduce basslines
+    {
+        proc->generateWithSeed (424242);
+        const auto a = proc->getPattern();
+        proc->generateNew();
+        proc->generateWithSeed (424242);
+        EXPECT (proc->getPattern() == a && proc->getSeed() == 424242, "typed seed recalls the same bassline");
+    }
+
     // state round trip
     MemoryBlock state;
     proc->getStateInformation (state);
@@ -177,9 +213,10 @@ int main (int argc, char** argv)
     ph.playing = true;
 
     // editor snapshot
-    for (int st : { 0, 9 })
+    for (int st : { 0, 9, 6 })
     {
         setParam (*proc, "style", (float) st);
+        setParam (*proc, "bars", st == 6 ? 3.f : 1.f); // acid at 8 bars shows paging
         pump (200);
         ph.playing = true;
         run (*proc, ph, 3);

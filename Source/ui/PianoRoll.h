@@ -9,11 +9,13 @@
     click empty cell     add a note
     drag note            move it (time / pitch)
     double-click note    delete
-    right-click note     toggle slide (glide into the next note)
-    shift-click note     toggle octave jump
-    alt-click note       toggle accent
+    right-click note     menu: slide, octave, accent, delete
+    shift-click note     toggle octave jump      alt-click note   toggle accent
+
+    A drum reference lane (genre aware) runs above the notes; notes that land on a
+    kick in kick-avoiding styles are marked. Long patterns are shown 4 bars per page.
 */
-class PianoRoll : public juce::Component, private juce::Timer
+class PianoRoll : public juce::Component, public juce::SettableTooltipClient, private juce::Timer
 {
 public:
     explicit PianoRoll (BasslineProcessor& p);
@@ -24,6 +26,14 @@ public:
     void mouseDrag (const juce::MouseEvent&) override;
     void mouseUp (const juce::MouseEvent&) override;
     void mouseDoubleClick (const juce::MouseEvent&) override;
+    void mouseMove (const juce::MouseEvent&) override;
+    void mouseExit (const juce::MouseEvent&) override;
+
+    int getNumPages() const;
+    int getPage() const { return juce::jmin (page, getNumPages() - 1); }
+    void setPage (int p);
+    int barsPerPage() const;
+    std::function<void()> onPageChange;
 
 private:
     void timerCallback() override;
@@ -32,20 +42,28 @@ private:
     struct Range { int lo, hi; };
     Range laneRange() const;
     juce::Rectangle<float> gridArea() const;
-    float tickToX (int tick) const;
-    int xToStep (float x) const;
+    juce::Rectangle<float> drumLane() const;
+    int viewStartTick() const;
+    int viewLengthTicks() const;
+    float tickToX (int tick) const;          // tick in pattern time, unswung
+    float displayX (int tick) const;         // swung, as heard
+    int xToStep (float x) const;             // absolute step in the pattern
     int yToLane (float y) const;
     float laneToY (int lane) const;
+    float laneHeight() const;
     int hitNote (juce::Point<float> p) const;
+    juce::Rectangle<float> noteRect (int index) const;
     void commit (bw::Pattern p);
+    void showNoteMenu (int index);
 
     BasslineProcessor& proc;
-    bool dragging = false;
-    int dragIndex = -1;
+    bool dragging = false, pendingAdd = false;
+    int dragIndex = -1, hoverIndex = -1;
     int dragStartLane = 0, dragStartStep = 0;
     int origDegree = 0, origOctave = 0, origTick = 0;
     Range frozenRange { 0, 0 };
     bw::Pattern editPattern;
+    int page = 0;
 
     int lastVersion = -1;
     double lastPlayhead = -2.0;

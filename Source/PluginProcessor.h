@@ -60,11 +60,32 @@ public:
     bool canUndo() const { return ! undoStack.empty(); }
     bool canRedo() const { return ! redoStack.empty(); }
 
-    void storeSlot (int slot);
+    void storeSlot (int slot);             // stores the current pattern (undoable via the notice)
+    void clearSlot (int slot);
     bool recallSlot (int slot);
     bool slotUsed (int slot) const { return slots[(size_t) slot].has_value(); }
+    int getActiveSlot() const { return activeSlot; }
 
-    void setPattern (const bw::Pattern& p, bool pushUndo = true); // e.g. piano-roll edits
+    void setPattern (const bw::Pattern& p, bool pushUndo = true);
+    void setPatternFromEdit (const bw::Pattern& p); // piano-roll edits: protects them from auto re-rolls
+    void generateWithSeed (uint64_t newSeed);
+    void applySettings();                  // re-roll with the changed Pattern settings (same seed)
+    bool hasStaleSettings() const { return settingsStale; }
+    bool isEdited() const { return patternEdited; }
+
+    // Transient notices for the editor ("Re-rolled · Undo", export results...)
+    enum class NoticeAction { None, UndoPattern, UndoSlot };
+    struct Notice { juce::String text; NoticeAction action = NoticeAction::None; bool error = false; int id = 0; };
+    void notify (const juce::String& text, NoticeAction action = NoticeAction::None, bool error = false);
+    const Notice& getNotice() const { return notice; }
+    void runNoticeAction();
+
+    bool isHostPlaying() const { return hostPlayingFlag.load(); }
+    bool isPreviewing() const { return previewingFlag.load(); }
+    double getBpm() const { return lastBpm.load(); }
+
+    float getUiScale() const { return uiScale; }
+    void setUiScale (float s) { uiScale = juce::jlimit (0.75f, 1.5f, s); }
     const bw::Pattern& getPattern() const { return pattern; }
     uint64_t getSeed() const { return seed; }
 
@@ -106,6 +127,12 @@ private:
     std::vector<bw::Pattern> undoStack, redoStack;
     std::array<std::optional<bw::Pattern>, 8> slots;
     std::atomic<int> patternVersion { 0 };
+    int activeSlot = -1;
+    int lastSlotChanged = -1;
+    std::optional<bw::Pattern> slotBackup;
+    bool patternEdited = false, settingsStale = false;
+    Notice notice;
+    float uiScale = 1.0f;
 
     // change detection (timer)
     juce::String lastGenSignature, lastRenderSignature;
@@ -138,6 +165,7 @@ private:
     double previewTick = 0.0;
     std::array<int, 128> soundingPitch {}; // base pitch -> transposed pitch sounding (-1 = off)
     std::atomic<double> playheadTick { -1.0 };
+    std::atomic<bool> hostPlayingFlag { false }, previewingFlag { false };
     std::atomic<int> transpose { 0 };
     std::atomic<double> lastBpm { 125.0 };
 

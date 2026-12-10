@@ -9,16 +9,18 @@ A VST3 / AU instrument that writes **tech house** and **trap** basslines (plus d
 Ableton does **not** load third-party VST3/AU *MIDI effects*, so Bassline Writer is built as an **instrument** that also outputs MIDI. That gives you three ways to work:
 
 1. **Built-in sound.** Drop it on a MIDI track and press play. It follows Live's tempo and loop, and the internal synth (Sub, 808, Reese, Acid, Pluck, Rubber) plays the bassline.
-2. **Drag to clip.** Grab the dashed **DRAG MIDI TO CLIP** box and drop it on a Session clip slot or into the Arrangement. The clip is named after the style, key, scale, BPM and seed. **SAVE .MID** writes the same file to disk.
+2. **Drag to clip.** Grab **DRAG TO CLIP** (top-right of the piano roll) and drop it on a Session clip slot or into the Arrangement. The clip is named after the style, key, scale, BPM and seed. **SAVE** writes the same file to disk.
 3. **Drive your own synth (Serum, Operator, Analog…).**
    - Create a second MIDI track.
    - Set its *MIDI From* to the Bassline Writer track and choose *Bassline Writer* in the second dropdown.
    - Set Monitor to *In*.
-   - Turn off **INTERNAL SOUND** if you only want the MIDI.
+   - Turn the Sound panel's **ON** switch off if you only want the MIDI.
    - On macOS use the **VST3** version for this route, because Live doesn't pass AU MIDI output.
 
 **KEY FOLLOW:** play a note into the Bassline Writer track (from a clip or a keyboard) and the bassline transposes to that root. Use this to sequence chord changes.
 **PREVIEW:** loops the pattern while Live's transport is stopped.
+
+The status chip (top right) shows whether the plugin is synced to Live, previewing, or stopped, and the tempo. The tempo turns amber when it's outside the style's usual range. With Key Follow on, the chip also shows the current transposition.
 
 ## Controls
 
@@ -28,25 +30,31 @@ Ableton does **not** load third-party VST3/AU *MIDI effects*, so Bassline Writer
 | | Key / Scale | 12 keys × 10 scales (minor, dorian, phrygian, harmonic minor, minor/major pentatonic, phrygian dominant, blues…). Notes are stored as scale degrees, so changing key or scale keeps the melody's shape. |
 | | Length | 1, 2, 4 or 8 bars. Phrases are built as call → answer → call → fill. |
 | | Chord Roots | Moves the bass root bar by bar (i–VI–VII–i, i–iv–i–v, …). |
-| Actions | GENERATE | New seed. Respects the locks. |
-| | MUTATE | A small, musical variation (re-pitch, octave, shift, add/remove, slide). The MUTATION knob sets how big. |
-| | UNDO / REDO | 100 steps of history. |
-| | LOCK RHYTHM / LOCK NOTES | Keep the groove and re-roll the notes, or keep the note sequence and re-roll the groove. |
-| | AVOID KICK | Keeps house basslines off the 4/4 kick (sidechain-friendly). |
-| | SLOTS 1–8 | Click an empty slot to store, click again to recall. Shift-click or right-click overwrites. Saved with the project. |
-| Pattern | Density, Complexity, Octaves, Slides, Humanize | Generation settings. Moving one re-rolls from the same seed, so changes stay related. |
-| Groove (live) | Swing, Gate, Octave | Applied in real time without changing the pattern. |
-| Sound | Tone, Reso, Drive, Glide, Decay, Level | Settings for the built-in mono bass synth. Overlapping notes glide, as 808 and 303 slides do. |
+| Actions | GENERATE | New seed. Respects the locks. Becomes **APPLY** when you've hand-edited the roll and then changed a Pattern setting (see below). |
+| | MUTATE + amount | A small, musical variation (re-pitch, octave, shift, add/remove, slide). The slider next to it sets how big. |
+| | Undo / Redo | 100 steps of history. Actions that replace the bassline also show a notice with its own **Undo**. |
+| | Lock rhythm / Lock notes | Keep the groove and re-roll the notes, or keep the note sequence and re-roll the groove. |
+| | Avoid kick | Keeps house basslines off the 4/4 kick (sidechain-friendly). |
+| Roll header | Title and seed | Key, scale, note count and seed. Click the seed to type one and recall that exact bassline. |
+| | Preview / Key follow | See above. |
+| | Bars ‹ › | Patterns longer than 4 bars show 4 bars at a time. The page follows the playhead. |
+| | Slots 1–8 | Click an empty slot to store, click a filled one to recall (the active one gets a blue ring). Right-click to overwrite or clear; overwrites can be undone from the notice. Saved with the project. |
+| | Drag to clip / Save | Export the bassline (see above). |
+| Pattern | Density, Complexity, Octaves, Slides, Humanize | Generation settings. Moving one re-rolls from the same seed, so changes stay related. Once you've hand-edited notes, moving these no longer replaces your edits; GENERATE turns into **APPLY** instead. |
+| Groove (live) | Swing, Gate, Octave (−/+) | Applied in real time without changing the pattern. The roll draws notes swung, as you hear them. |
+| Sound | Preset, On, Tone, Reso, Drive, Glide, Decay, Level | The built-in mono bass synth. Overlapping notes glide, as 808 and 303 slides do. |
 
-**Piano roll:** the rows are locked to the scale.
+The window can be resized from the corner (75–150 %); the size is saved with the project.
+
+**Piano roll:** the rows are locked to the scale, and a hint strip with a legend sits under it.
 - Click an empty cell to add a note.
 - Drag a note to move it.
 - Double-click a note to delete it.
-- Right-click to toggle a slide.
-- Shift-click to toggle an octave jump.
-- Alt-click to toggle an accent.
+- Right-click a note for a menu: slide into next note, octave jump, accent, delete.
+- Shift-click toggles an octave jump; Alt-click toggles an accent.
+- Accented notes are lighter with a corner notch; octave jumps have an outline; amber lines are glides (a "slide" to the same note is drawn as one held note).
 
-The dots along the top mark where a 4/4 kick lands.
+The lane above the notes is a drum reference: **KICK** (four on the floor) for house, acid and garage styles, and **DRUMS** (kick on 1 and the "a" of 3, outlined snare on beat 3) for trap, drill and phonk. In kick-avoiding styles, a red dot marks any note that lands on a kick.
 
 ## Roadmap: future features
 

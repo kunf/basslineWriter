@@ -123,7 +123,7 @@ BasslineProcessor::BasslineProcessor()
       apvts (*this, nullptr, "PARAMS", createLayout())
 {
     soundingPitch.fill (-1);
-    seed = (uint64_t) Random::getSystemRandom().nextInt (1 << 30) + 1;
+    seed = (uint64_t) Random::getSystemRandom().nextInt (999999) + 1; // short enough to read and type
     pattern = bw::generate (currentGenParams());
     publishEvents();
     lastStyle = choice ("style");
@@ -182,13 +182,62 @@ void BasslineProcessor::setPattern (const bw::Pattern& p, bool withUndo)
     if (withUndo)
         pushUndo();
     pattern = p;
+    patternEdited = false;
+    settingsStale = false;
+    activeSlot = -1;
     ++patternVersion;
     publishEvents();
 }
 
+void BasslineProcessor::setPatternFromEdit (const bw::Pattern& p)
+{
+    setPattern (p);
+    patternEdited = true;
+}
+
+void BasslineProcessor::notify (const String& text, NoticeAction action, bool error)
+{
+    notice.text = text;
+    notice.action = action;
+    notice.error = error;
+    ++notice.id;
+}
+
+void BasslineProcessor::runNoticeAction()
+{
+    const auto action = notice.action;
+    notice.action = NoticeAction::None;
+    if (action == NoticeAction::UndoPattern)
+    {
+        if (undo())
+            notify ("Restored the previous bassline");
+    }
+    else if (action == NoticeAction::UndoSlot && lastSlotChanged >= 0)
+    {
+        slots[(size_t) lastSlotChanged] = slotBackup;
+        notify ("Slot " + String (lastSlotChanged + 1) + " restored");
+        lastSlotChanged = -1;
+    }
+}
+
+void BasslineProcessor::generateWithSeed (uint64_t newSeed)
+{
+    seed = newSeed;
+    auto gp = currentGenParams();
+    gp.lockPitch = gp.lockRhythm = false;
+    setPattern (bw::generate (gp, nullptr));
+    notify ("Seed " + String ((int64) seed) + " loaded", NoticeAction::UndoPattern);
+}
+
+void BasslineProcessor::applySettings()
+{
+    regenerateSameSeed();
+    notify ("Re-rolled with the new settings", NoticeAction::UndoPattern);
+}
+
 void BasslineProcessor::generateNew()
 {
-    seed = (uint64_t) Random::getSystemRandom().nextInt64() & 0x7fffffffffffull;
+    seed = (uint64_t) Random::getSystemRandom().nextInt (999999) + 1;
     auto gp = currentGenParams();
     setPattern (bw::generate (gp, &pattern));
 }
@@ -233,13 +282,35 @@ bool BasslineProcessor::redo()
     return true;
 }
 
-void BasslineProcessor::storeSlot (int slot) { slots[(size_t) slot] = pattern; }
+void BasslineProcessor::storeSlot (int slot)
+{
+    const bool overwrite = slots[(size_t) slot].has_value();
+    slotBackup = slots[(size_t) slot];
+    lastSlotChanged = slot;
+    slots[(size_t) slot] = pattern;
+    activeSlot = slot;
+    notify (overwrite ? "Slot " + String (slot + 1) + " overwritten" : "Stored in slot " + String (slot + 1),
+            NoticeAction::UndoSlot);
+}
+
+void BasslineProcessor::clearSlot (int slot)
+{
+    if (! slots[(size_t) slot])
+        return;
+    slotBackup = slots[(size_t) slot];
+    lastSlotChanged = slot;
+    slots[(size_t) slot].reset();
+    if (activeSlot == slot)
+        activeSlot = -1;
+    notify ("Slot " + String (slot + 1) + " cleared", NoticeAction::UndoSlot);
+}
 
 bool BasslineProcessor::recallSlot (int slot)
 {
     if (! slots[(size_t) slot])
         return false;
     setPattern (*slots[(size_t) slot]);
+    activeSlot = slot;
     return true;
 }
 
@@ -265,6 +336,7 @@ void BasslineProcessor::timerCallback()
         lastStyle = style;
         applyStyleDefaults (style);
         regenerateSameSeed();
+        notify ("New " + bw::getStyles()[(size_t) style].name + " bassline", NoticeAction::UndoPattern);
         lastGenSignature = {}; // force signature refresh below without a second regen
         pendingRegenCountdown = -1;
     }
@@ -284,7 +356,13 @@ void BasslineProcessor::timerCallback()
     if (pendingRegenCountdown > 0 && --pendingRegenCountdown == 0)
     {
         pendingRegenCountdown = -1;
-        regenerateSameSeed();
+        if (patternEdited)
+            settingsStale = true; // never overwrite hand edits silently; GENERATE becomes APPLY
+        else
+        {
+            regenerateSameSeed();
+            notify ("Re-rolled with the new settings", NoticeAction::UndoPattern);
+        }
     }
 
     const auto rp = currentRenderParams();
@@ -404,6 +482,8 @@ void BasslineProcessor::processBlock (AudioBuffer<float>& buffer, MidiBuffer& mi
 
     const bool preview = flag ("preview");
     const bool playing = hostPlaying || preview;
+    hostPlayingFlag = hostPlaying;
+    previewingFlag = preview && ! hostPlaying;
     const double tps = bpm / 60.0 * bw::kTicksPerBeat / sampleRate; // ticks per sample
 
     if (! playing)
@@ -514,17 +594,25 @@ String BasslineProcessor::suggestedFileName() const
     const auto& scale = bw::getScales()[(size_t) choice ("scale")];
     String name;
     name << "BW " << style.name << " " << bw::getKeyNames()[(size_t) choice ("key")] << " " << scale.name << " "
-         << (int) std::lround (lastBpm.load()) << "bpm s" << String ((int64) (seed % 100000));
+         << (int) std::lround (lastBpm.load()) << "bpm s" << String ((int64) seed);
     return File::createLegalFileName (name.replace ("/", "-")) + ".mid";
 }
 
 File BasslineProcessor::exportMidiToTempFile()
 {
     auto dir = File::getSpecialLocation (File::tempDirectory).getChildFile ("BasslineWriter");
-    dir.createDirectory();
+    if (! dir.createDirectory())
+    {
+        notify ("Couldn't create the export folder " + dir.getFullPathName() + ". Try SAVE .MID instead.", NoticeAction::None, true);
+        return {};
+    }
     auto f = dir.getChildFile (suggestedFileName());
     const auto bytes = currentMidiBytes();
-    f.replaceWithData (bytes.data(), bytes.size());
+    if (! f.replaceWithData (bytes.data(), bytes.size()))
+    {
+        notify ("Couldn't write " + f.getFileName() + " (disk full or no permission). Try SAVE .MID instead.", NoticeAction::None, true);
+        return {};
+    }
     return f;
 }
 
@@ -574,6 +662,8 @@ void BasslineProcessor::getStateInformation (MemoryBlock& dest)
     ValueTree bl ("BASSLINE");
     bl.setProperty ("pattern", patternToString (pattern), nullptr);
     bl.setProperty ("seed", String ((int64) seed), nullptr);
+    bl.setProperty ("uiScale", uiScale, nullptr);
+    bl.setProperty ("edited", patternEdited, nullptr);
     for (size_t i = 0; i < slots.size(); ++i)
         if (slots[i])
             bl.setProperty ("slot" + String ((int) i), patternToString (*slots[i]), nullptr);
@@ -597,6 +687,7 @@ void BasslineProcessor::setStateInformation (const void* data, int size)
     if (bl.isValid())
     {
         seed = (uint64_t) bl.getProperty ("seed").toString().getLargeIntValue();
+        setUiScale ((float) bl.getProperty ("uiScale", 1.0f));
         bw::Pattern p;
         if (stringToPattern (bl.getProperty ("pattern").toString(), p))
             pattern = p;
@@ -610,6 +701,9 @@ void BasslineProcessor::setStateInformation (const void* data, int size)
     }
     undoStack.clear();
     redoStack.clear();
+    patternEdited = bl.isValid() && (bool) bl.getProperty ("edited", false);
+    settingsStale = false;
+    activeSlot = -1;
 
     // the restored pattern wins: don't treat the restored parameters as edits
     lastStyle = choice ("style");

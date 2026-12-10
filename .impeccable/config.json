@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [
+          "docs/mockups/mockup.html"
+        ],
+        "createdAt": "2026-12-10T18:23:47.630Z",
+        "reason": "Exploration mockup, not shipped; the 8.5px handwritten record-label text belongs to the unchosen White label look"
+      }
+    ]
+  }
+}
