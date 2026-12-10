@@ -9,6 +9,8 @@ using APVTS = AudioProcessorValueTreeState;
 namespace
 {
 const String dotSep = String (" ") + String::charToString ((juce_wchar) 0x00B7) + " "; // " · "
+const String enDash = String::charToString ((juce_wchar) 0x2013);
+const String arrow = String::charToString ((juce_wchar) 0x2192);
 
 Label& styleLabel (Label& l, const String& text, float size = 11.f, Colour c = Theme::dim,
                    Theme::Weight w = Theme::Weight::SemiBold)
@@ -215,7 +217,7 @@ private:
     bool dragStarted = false;
 };
 
-/** "● Synced · 126 BPM" (+ key-follow transposition). */
+/** "● Synced · 126 BPM" (+ the style's tempo range when Live is outside it). */
 class StatusChip : public Component, public SettableTooltipClient
 {
 public:
@@ -236,13 +238,7 @@ public:
         if (tempoOutsideStyle())
         {
             const auto& st = bw::getStyles()[(size_t) proc.currentGenParams().style];
-            t << dotSep << "style " << st.bpmLow << "-" << st.bpmHigh;
-        }
-        const int tr = proc.getTranspose();
-        if (proc.apvts.getRawParameterValue ("keyFollow")->load() > 0.5f && tr != 0)
-        {
-            const int key = (int) proc.apvts.getRawParameterValue ("key")->load();
-            t << dotSep << "Key " << (tr > 0 ? "+" : "") << tr << " (" << bw::getKeyNames()[(size_t) (((key + tr) % 12 + 12) % 12)] << ")";
+            t << dotSep << "style " << st.bpmLow << enDash << st.bpmHigh;
         }
         return t;
     }
@@ -266,7 +262,7 @@ public:
             Theme::drawCaution (g, r.removeFromRight (26.f), Theme::text);
         const auto& st = bw::getStyles()[(size_t) proc.currentGenParams().style];
         const String tip = tempoOutsideStyle()
-                               ? "Live's tempo is outside this style's usual " + String (st.bpmLow) + "-" + String (st.bpmHigh) + " BPM"
+                               ? "Live's tempo is outside this style's usual " + String (st.bpmLow) + enDash + String (st.bpmHigh) + " BPM"
                                : "Follows Live's transport. Turn on PREVIEW to loop while stopped.";
         if (tip != getTooltip())
             setTooltip (tip);
@@ -363,6 +359,9 @@ public:
     {
         const auto rp = proc.currentRenderParams();
         title = String (bw::getKeyNames()[(size_t) rp.key]) + " " + bw::getScales()[(size_t) rp.scale].name;
+        const int tr = proc.getTranspose();
+        if (proc.apvts.getRawParameterValue ("keyFollow")->load() > 0.5f && tr != 0) // key follow transposition
+            title << " " << arrow << " " << bw::getKeyNames()[(size_t) (((rp.key + tr) % 12 + 12) % 12)];
         meta = String ((int) proc.getPattern().notes.size()) + " notes " + dotSep + " seed";
         if (! seedLabel.isBeingEdited())
             seedLabel.setText (String ((int64) proc.getSeed()), dontSendNotification);
@@ -749,7 +748,7 @@ private:
         if (show)
         {
             const int per = roll.barsPerPage(), p = roll.getPage();
-            pageLabel.setText ("Bars " + String (p * per + 1) + "-" + String (p * per + per), dontSendNotification);
+            pageLabel.setText ("Bars " + String (p * per + 1) + enDash + String (p * per + per), dontSendNotification);
             prevPage.setEnabled (p > 0);
             nextPage.setEnabled (p < pages - 1);
         }

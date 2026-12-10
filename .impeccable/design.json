@@ -1,0 +1,362 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-10T19:00:00Z",
+  "title": "Design System: Bassline Writer",
+  "extensions": {
+    "provenance": {
+      "directionRoll": "seed:1a6534f100f58f59",
+      "rollNote": "degraded roll, no challengers; direction pinned by user ('go with the usual look')",
+      "mockup": "docs/mockups/look-usual.png",
+      "replaces": "retired lime-on-charcoal look (not a seeded catalog world)"
+    },
+    "colorMeta": {
+      "graphite-ground": {
+        "role": "neutral",
+        "displayName": "Graphite Ground",
+        "canonical": "#15161a",
+        "tonalRamp": [
+          "#0b0c0e",
+          "#111215",
+          "#15161a",
+          "#1d1f24",
+          "#2c2f36",
+          "#4a505c",
+          "#9198a5",
+          "#eceef2"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Panel",
+        "canonical": "#1d1f24"
+      },
+      "panel-recessed": {
+        "role": "neutral",
+        "displayName": "Panel Recessed",
+        "canonical": "#191a1f"
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#2c2f36"
+      },
+      "control": {
+        "role": "neutral",
+        "displayName": "Control",
+        "canonical": "#262930"
+      },
+      "control-hover": {
+        "role": "neutral",
+        "displayName": "Control Hover",
+        "canonical": "#2e323a"
+      },
+      "slot-filled": {
+        "role": "neutral",
+        "displayName": "Slot Filled",
+        "canonical": "#323743"
+      },
+      "led-off": {
+        "role": "neutral",
+        "displayName": "LED Off",
+        "canonical": "#3a3e47"
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Text",
+        "canonical": "#eceef2"
+      },
+      "text-dim": {
+        "role": "neutral",
+        "displayName": "Text Dim",
+        "canonical": "#9198a5"
+      },
+      "text-faint": {
+        "role": "neutral",
+        "displayName": "Text Faint",
+        "canonical": "#5d6370"
+      },
+      "signal-blue": {
+        "role": "primary",
+        "displayName": "Signal Blue",
+        "canonical": "#4d9fff",
+        "tonalRamp": [
+          "#0a2140",
+          "#103463",
+          "#17498a",
+          "#2266c0",
+          "#4d9fff",
+          "#7db8ff",
+          "#b8d8ff",
+          "#e6f1ff"
+        ]
+      },
+      "signal-blue-line": {
+        "role": "primary",
+        "displayName": "Signal Blue Line (60%)",
+        "canonical": "#4d9fff99"
+      },
+      "on-accent": {
+        "role": "primary",
+        "displayName": "On Accent",
+        "canonical": "#ffffff"
+      },
+      "accent-note": {
+        "role": "primary",
+        "displayName": "Accent Note",
+        "canonical": "#b8d8ff"
+      },
+      "slide-amber": {
+        "role": "semantic",
+        "displayName": "Slide Amber",
+        "canonical": "#f0b23e",
+        "tonalRamp": [
+          "#3a2806",
+          "#5c400b",
+          "#8a6112",
+          "#c08722",
+          "#f0b23e",
+          "#f5c76e",
+          "#f9dda5",
+          "#fdf2dc"
+        ]
+      },
+      "synced-green": {
+        "role": "semantic",
+        "displayName": "Synced Green",
+        "canonical": "#46d38a"
+      },
+      "clash-red": {
+        "role": "semantic",
+        "displayName": "Clash Red",
+        "canonical": "#ff6b6b"
+      },
+      "lane-even": {
+        "role": "roll",
+        "displayName": "Lane Even",
+        "canonical": "#1f2127"
+      },
+      "lane-root": {
+        "role": "roll",
+        "displayName": "Root Lane Tint",
+        "canonical": "#4d9fff12"
+      },
+      "grid-step": {
+        "role": "roll",
+        "displayName": "Grid Step",
+        "canonical": "#262930"
+      },
+      "grid-beat": {
+        "role": "roll",
+        "displayName": "Grid Beat",
+        "canonical": "#31353d"
+      },
+      "grid-bar": {
+        "role": "roll",
+        "displayName": "Grid Bar",
+        "canonical": "#4a505c"
+      },
+      "kick-cell": {
+        "role": "roll",
+        "displayName": "Kick Cell",
+        "canonical": "#4a505c"
+      },
+      "playhead": {
+        "role": "roll",
+        "displayName": "Playhead",
+        "canonical": "#ffffff"
+      }
+    },
+    "typographyMeta": {
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "Product name in the header rail only; swappable text."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Roll title and octave stepper value."
+      },
+      "panel-title": {
+        "displayName": "Panel title",
+        "purpose": "Sentence-case titles of Pattern, Groove, Sound."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Combo values."
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "Roll meta, status chip, notice bar, tooltips, knob readouts."
+      },
+      "knob-caption": {
+        "displayName": "Knob caption",
+        "purpose": "Sentence-case knob captions in dim."
+      },
+      "hint": {
+        "displayName": "Hint",
+        "purpose": "Hint strip and legend under the roll."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "Uppercase secondary buttons and switches."
+      },
+      "button-primary": {
+        "displayName": "Primary button",
+        "purpose": "GENERATE / APPLY only."
+      },
+      "button-small": {
+        "displayName": "Small button",
+        "purpose": "Roll-header switches, SAVE, notice UNDO."
+      },
+      "field-caption": {
+        "displayName": "Field caption",
+        "purpose": "Uppercase captions: STYLE, KEY, SCALE, LENGTH, CHORD ROOTS, SLOTS, KICK/DRUMS."
+      }
+    },
+    "shadows": [],
+    "motion": [],
+    "breakpoints": [
+      {
+        "name": "design-1x",
+        "value": "1060x640"
+      },
+      {
+        "name": "max-1.5x",
+        "value": "1590x960"
+      }
+    ],
+    "scaling": "Fixed aspect ratio, 100-150%, never below 100%."
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "GENERATE (APPLY when stale); the only solid-blue control.",
+      "html": "<button class=\"ds-btn-primary\">GENERATE</button>",
+      "css": ".ds-btn-primary{background:#4d9fff;color:#fff;font:600 13px/1 Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;width:116px;height:30px;border:none;border-radius:6px;cursor:pointer}.ds-btn-primary:hover{background:#6fb2ff}.ds-btn-primary:active{background:#3f8be0}.ds-btn-primary:focus-visible{outline:1.5px solid #4d9fff99;outline-offset:2px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "MUTATE, SAVE, UNDO and other uppercase actions.",
+      "html": "<button class=\"ds-btn\">MUTATE</button>",
+      "css": ".ds-btn{background:#262930;color:#eceef2;font:600 12px/1 Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;height:30px;padding:0 16px;border:1px solid #2c2f36;border-radius:6px;cursor:pointer}.ds-btn:hover{background:#2e323a}.ds-btn:active{background:#222429}.ds-btn:focus-visible{outline:1.5px solid #4d9fff99;outline-offset:2px}.ds-btn:disabled{color:#5d6370}"
+    },
+    {
+      "name": "LED Switch",
+      "kind": "button",
+      "refersTo": "led-switch",
+      "description": "Toggle with leading LED dot; blue dot and outline when on.",
+      "html": "<button class=\"ds-switch\" aria-pressed=\"false\"><span class=\"ds-led\"></span>LOCK RHYTHM</button> <button class=\"ds-switch\" aria-pressed=\"true\"><span class=\"ds-led\"></span>AVOID KICK</button>",
+      "css": ".ds-switch{display:inline-flex;align-items:center;gap:7px;background:transparent;color:#9198a5;font:600 12px/1 Inter,sans-serif;letter-spacing:.04em;height:30px;padding:0 16px;border:1px solid #2c2f36;border-radius:6px;cursor:pointer}.ds-switch:hover{background:#26293099}.ds-switch:focus-visible{outline:1.5px solid #4d9fff99;outline-offset:2px}.ds-led{width:7px;height:7px;border-radius:50%;background:#3a3e47}.ds-switch[aria-pressed=true]{color:#eceef2;border-color:#4d9fff99}.ds-switch[aria-pressed=true] .ds-led{background:#4d9fff}"
+    },
+    {
+      "name": "Combo",
+      "kind": "input",
+      "refersTo": "combo",
+      "description": "Captioned dropdown in the header rail.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-cap\">SCALE</span><button class=\"ds-combo\">Minor (Aeolian)<svg width=\"8\" height=\"5\" viewBox=\"0 0 8 5\"><path d=\"M0 0h8L4 5z\" fill=\"#9198a5\"/></svg></button></label>",
+      "css": ".ds-field{display:inline-flex;flex-direction:column;gap:1px}.ds-cap{font:600 11px/14px Inter,sans-serif;color:#9198a5}.ds-combo{display:flex;justify-content:space-between;align-items:center;gap:24px;min-width:130px;height:26px;padding:0 11px 0 8px;background:#262930;color:#eceef2;font:500 12.5px Inter,sans-serif;border:1px solid #2c2f36;border-radius:6px;cursor:pointer}.ds-combo:hover{background:#2e323a}.ds-combo:focus-visible{outline:none;border-color:#4d9fff99}.ds-combo:active{background:#262930}"
+    },
+    {
+      "name": "Status Chip",
+      "kind": "chip",
+      "refersTo": "status-chip",
+      "description": "Host sync state with dot and drawn caution mark.",
+      "html": "<div class=\"ds-status\"><span class=\"ds-dot\"></span>Synced · 140 BPM · style 124-128<svg width=\"14\" height=\"13\" viewBox=\"0 0 14 13\"><path d=\"M7 1L13 12H1Z\" fill=\"none\" stroke=\"#eceef2\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/><path d=\"M7 5v3.5\" stroke=\"#eceef2\" stroke-width=\"1.4\"/><circle cx=\"7\" cy=\"10.4\" r=\".8\" fill=\"#eceef2\"/></svg></div>",
+      "css": ".ds-status{display:inline-flex;align-items:center;gap:8px;height:26px;padding:0 10px;background:#262930;color:#eceef2;font:600 12px Inter,sans-serif;border-radius:6px}.ds-dot{width:7px;height:7px;border-radius:50%;background:#46d38a}"
+    },
+    {
+      "name": "Slot Chips",
+      "kind": "chip",
+      "refersTo": "slot-chip",
+      "description": "Eight pattern slots: dashed empty, filled, blue-outlined selected.",
+      "html": "<div class=\"ds-slots\"><span class=\"ds-cap2\">SLOTS</span><button class=\"ds-slot\">1</button><button class=\"ds-slot ds-full ds-sel\">2</button><button class=\"ds-slot ds-full\">3</button><button class=\"ds-slot\">4</button></div>",
+      "css": ".ds-slots{display:inline-flex;align-items:center;gap:2px}.ds-cap2{font:700 11px Inter,sans-serif;color:#9198a5;margin-right:6px}.ds-slot{width:21px;height:22px;padding:0;background:transparent;color:#9198a5;font:600 11.5px Inter,sans-serif;border:1px dashed #3d4049;border-radius:4px;cursor:pointer}.ds-slot:hover{border-color:#9198a5}.ds-slot:focus-visible{outline:1.5px solid #4d9fff99}.ds-full{background:#323743;border:none;color:#eceef2}.ds-full:hover{background:#3a3e47}.ds-sel{box-shadow:inset 0 0 0 1.75px #4d9fff}"
+    },
+    {
+      "name": "Drag To Clip",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Outline-only blue handle that drags the pattern into a Live clip slot.",
+      "html": "<button class=\"ds-drag\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#4d9fff\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 3H6v18h13V8z\"/><path d=\"M14 3v5h5\"/><path d=\"M9 15l3.5 3.5L16 15\"/><path d=\"M12.5 11v7.5\"/></svg>DRAG TO CLIP</button>",
+      "css": ".ds-drag{display:inline-flex;align-items:center;gap:8px;height:26px;padding:0 12px;background:transparent;color:#4d9fff;font:600 12px Inter,sans-serif;letter-spacing:.04em;border:1px solid #4d9fff99;border-radius:6px;cursor:grab}.ds-drag:hover{background:#4d9fff1f}.ds-drag:active{cursor:grabbing}.ds-drag:focus-visible{outline:1.5px solid #4d9fff99;outline-offset:2px}"
+    },
+    {
+      "name": "Arc Knob",
+      "kind": "custom",
+      "refersTo": "panel",
+      "description": "Arc knob with sentence-case caption and value readout.",
+      "html": "<div class=\"ds-knob\"><span>Swing</span><svg width=\"40\" height=\"40\" viewBox=\"0 0 40 40\"><path d=\"M8.7 31.3A16 16 0 1 1 31.3 31.3\" fill=\"none\" stroke=\"#2c2f36\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M8.7 31.3A16 16 0 0 1 12 6.7\" fill=\"none\" stroke=\"#4d9fff\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"20\" cy=\"20\" r=\"10\" fill=\"#262930\"/><path d=\"M16.3 15.2L13.5 11.6\" stroke=\"#eceef2\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg><b>56.0%</b></div>",
+      "css": ".ds-knob{display:inline-flex;flex-direction:column;align-items:center;gap:6px;font:500 11.5px Inter,sans-serif;color:#9198a5}.ds-knob b{font:500 12px Inter,sans-serif;color:#eceef2}"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Bottom control panel with sentence-case title and dim note.",
+      "html": "<section class=\"ds-panel\"><h3>Groove <small>Live</small></h3></section>",
+      "css": ".ds-panel{background:#1d1f24;border:1px solid #2c2f36;border-radius:8px;padding:10px 14px;width:214px;height:152px;box-sizing:border-box}.ds-panel h3{margin:0;font:600 13px Inter,sans-serif;color:#eceef2}.ds-panel small{font:500 11.5px Inter,sans-serif;color:#9198a5;margin-left:6px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Usual, Played Straight",
+    "overview": "This is the category-standard modern synth-plugin look, deliberately unremarkable so the tool disappears into the groove. Graphite surfaces, one blue signal, Inter throughout, LED-dot switches and arc knobs: a producer opening it inside Ableton Live 12 already knows how to read every control. The personality is spent in one place only, the scale-locked piano roll with its kick reference lane, because that is where the product's idea (kick-aware, genre-template basslines) has to be seen.\n\nThe world refuses gimmick skins: no hardware photorealism, no glows, no gradients, no drop shadows, no hand-drawn record-label character. It replaces the retired lime-on-charcoal look. Direction was pinned by the user (\"go with the usual look\") after a degraded concept roll with no challengers, seed reference `seed:1a6534f100f58f59`; reference mockup `docs/mockups/look-usual.png`.\n\nThe editor is a JUCE custom-drawn surface at a fixed design size (1060 x 640), scaled 100-150% at a fixed aspect ratio and never below 100%, so every value below is a 1x pixel value.",
+    "keyCharacteristics": [
+      "Graphite tonal layering, flat, hairline-bordered.",
+      "One blue signal for the primary action, live/on state and notes.",
+      "Amber exists only as a slide/glide line.",
+      "Inter in four embedded weights; uppercase only for buttons, switches and field captions.",
+      "State is never colour alone: LED dots, drawn shape markers and a caution mark carry meaning."
+    ],
+    "rules": [
+      {
+        "name": "The One Signal Rule",
+        "body": "Blue means \"act here, this is on, this is your note\". Solid blue fill appears on exactly one control, the primary GENERATE/APPLY button; every other blue is an outline, a dot, an arc or a note.",
+        "section": "colors"
+      },
+      {
+        "name": "The Amber Is Glide Rule",
+        "body": "Amber (#f0b23e) is reserved for slides and glides. Warnings never use amber: they use text colour plus the drawn caution mark.",
+        "section": "colors"
+      },
+      {
+        "name": "The Not Colour Alone Rule",
+        "body": "Every state carries a non-colour cue: LED dot plus outline for switches, a corner notch for accents, an outline ring for octave jumps, the caution triangle for warnings, dashed outlines for empty slots.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Cases Rule",
+        "body": "Sentence case for panel titles, knob captions, body and hints. Uppercase only for buttons, switches and field captions.",
+        "section": "typography"
+      },
+      {
+        "name": "The 11px Floor Rule",
+        "body": "No text below 11px at 100% scale, and the editor never scales below 100%.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hairline Not Shadow Rule",
+        "body": "Separation is a 1px hairline or a tonal step, never a shadow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep solid Signal Blue (#4d9fff) fill to the single primary action (GENERATE/APPLY).",
+      "**Do** pair every state with a non-colour cue: LED dot, notch, ring, dashed outline or the drawn caution mark.",
+      "**Do** signal warnings with text colour (#eceef2) plus the caution triangle.",
+      "**Do** use Inter from the embedded faces only, sentence case for panel titles, knob captions and body, uppercase for buttons, switches and field captions.",
+      "**Do** separate surfaces with 1px hairlines (#2c2f36) and tonal steps.",
+      "**Do** keep all text at 11px or larger at 100% scale."
+    ],
+    "donts": [
+      "**Don't** use amber (#f0b23e) for anything but slides and glides, including warnings.",
+      "**Don't** add a second solid-blue button, or fill the DRAG TO CLIP handle.",
+      "**Don't** add shadows, glows, gradients or hardware-skin texture.",
+      "**Don't** allow the editor to scale below 100% (1060 x 640).",
+      "**Don't** use system fonts or glyph-character icons; icons are drawn paths.",
+      "**Don't** bring back the retired lime-on-charcoal palette."
+    ]
+  }
+}
