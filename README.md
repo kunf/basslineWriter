@@ -20,7 +20,7 @@ Ableton does **not** load third-party VST3/AU *MIDI effects*, so Bassline Writer
 **KEY FOLLOW:** play a note into the Bassline Writer track (from a clip or a keyboard) and the bassline transposes to that root. Use this to sequence chord changes.
 **PREVIEW:** loops the pattern while Live's transport is stopped.
 
-The status chip (top right) shows whether the plugin is synced to Live, previewing, or stopped, and the tempo. The tempo turns amber when it's outside the style's usual range. With Key Follow on, the roll title shows the transposed key (for example "A Minor → C").
+The status chip (top right) shows whether the plugin is synced to Live, previewing, or stopped, and the tempo. When the tempo is outside the style's usual range, the chip adds a caution mark and that range. With Key Follow on, the roll title shows the transposed key (for example "A Minor → C").
 
 ## Controls
 
