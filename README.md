@@ -12,7 +12,7 @@ Ableton does **not** load third-party VST3/AU *MIDI effects*, so Bassline Writer
 2. **Drag to clip.** Grab **DRAG TO CLIP** (top-right of the piano roll) and drop it on a Session clip slot or into the Arrangement. The clip is named after the style, key, scale, BPM and seed. **SAVE** writes the same file to disk.
 3. **Drive your own synth (Serum, Operator, Analog…).**
    - Create a second MIDI track.
-   - Set its *MIDI From* to the Bassline Writer track and choose *Bassline Writer* in the second dropdown.
+   - Set its *MIDI From* to the Bassline Writer track and choose *Bassline Writer* in the second dropdown (not *Post FX*, which sends nothing).
    - Set Monitor to *In*.
    - Turn the Sound panel's **ON** switch off if you only want the MIDI.
    - On macOS use the **VST3** version for this route, because Live doesn't pass AU MIDI output.
@@ -105,7 +105,8 @@ These come from a survey of about 17 similar tools: Scaler 3, Mixed In Key Capta
 | [ ] | **Host your own synth** | Scaler 3 (plugin hosting) | Load Serum, Vital etc. inside the plugin to skip Live's MIDI From routing. A big job. |
 
 ### Housekeeping
-- [ ] Test in Ableton Live 12 on macOS and Windows: drag-to-clip, the MIDI From route, and key follow.
+- [x] Test in Ableton Live 12 on macOS: drag-to-clip, the MIDI From route (pick "Bassline Writer" in the second MIDI From menu, not "Post FX"), and key follow all work.
+- [ ] Test the same in Ableton Live 12 on Windows.
 - [ ] Notarized macOS installer and a Windows installer.
 - [ ] Factory preset bank per style.
 - [x] Resizable / scalable UI (100–150%).
